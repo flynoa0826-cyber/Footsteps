@@ -726,6 +726,19 @@ function advance(dt, quiet) {
 
 /* ---------- 나무와 바위 (블렌더 모델) ---------- */
 const kinds = { tree: [], rock: [] }, CS = 2.8, CAP = 420;
+function snowTop(mat) {      // 초록 가지의 윗면(위를 향한 면)에 바깥 끝까지 눈이 얹히게 한다. 아랫면·옆면은 초록 그대로
+  sparkle(mat, true, 0.6); const prev = mat.onBeforeCompile;
+  mat.customProgramCacheKey = () => 'snowTop1';
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSN;varying float vRad;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSN=normalize(mat3(modelMatrix*instanceMatrix)*objectNormal);vRad=length(transformed.xz)/2.2;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSN;varying float vRad;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float zz=0.09*sin(vWP.x*11.0+vWP.z*3.0)*sin(vWP.z*10.0-vWP.x*4.0)+0.05*sin(vWP.y*23.0);
+        float ny=normalize(vSN).y;float sn=smoothstep(0.6,0.68,ny+zz+0.42*smoothstep(0.45,1.0,vRad)*step(0.05,ny));      // 가지 바깥 끝은 조금 기울어진 윗면에도 눈이 얹힌다
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.97,0.97,1.0),sn);`);
+  };
+}
 function addKind(obj, type) {
   const parts = [], meshes = []; obj.traverse(o => { if (o.isMesh) meshes.push(o); });
   parts.snowTheta = 0;
@@ -743,7 +756,7 @@ function addKind(obj, type) {
     parts.flipped = flip;
   }
   meshes.forEach(o => {
-    const mat = new THREE.MeshLambertMaterial({ color: o.material.color }); if (mat.color.r > 0.7) sparkle(mat, true, 0.6); camCut(mat);
+    const mat = new THREE.MeshLambertMaterial({ color: o.material.color }); if (mat.color.r > 0.7) sparkle(mat, true, 0.6); else if (type === 'tree') snowTop(mat); camCut(mat);
     o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox; parts.h = Math.max(parts.h || 0, bb.max.y); if (type === 'tree') parts.R = Math.max(parts.R || 0, Math.min(Math.max(-bb.min.x, bb.max.x), Math.max(-bb.min.z, bb.max.z)));
     const im = new THREE.InstancedMesh(o.geometry, mat, CAP);
     im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; scene.add(im); parts.push(im);
