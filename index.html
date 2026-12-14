@@ -470,13 +470,15 @@ function applyLook(k) {
 }
 
 /* ---------- 하늘(시간대별 색, 해와 달, 구름, 별)과 먼 산 ---------- */
-const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uCloudCol: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uStar: { value: 0 }, uCloud: { value: 1 }, uMoon: { value: 0 }, uAur: { value: 0 }, uDawn: { value: 0 }, uDance: { value: 0 }, uAT: { value: 0 }, uPk: { value: 0.5 }, uFr: { value: 0 }, uMW: { value: new THREE.Vector3(0.58, -0.775, -0.245) }, uAurR: { value: new THREE.Vector3(0, 0, 0) }, uT: uTime };
+const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uCloudCol: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uStar: { value: 0 }, uCloud: { value: 1 }, uMoon: { value: 0 }, uAur: { value: 0 }, uDawn: { value: 0 }, uDance: { value: 0 }, uAT: { value: 0 }, uPk: { value: 0.5 }, uFr: { value: 0 }, uRC: { value: new THREE.Vector3(0, 0, 0) }, uRW: { value: new THREE.Vector3(1.4, 0, 0) }, uMW: { value: new THREE.Vector3(0.58, -0.775, -0.245) }, uAurR: { value: new THREE.Vector3(0, 0, 0) }, uT: uTime };
 const aur = { on: false, v: 0, t: 12 + Math.random() * 25 }; let aSpd = 1;
-function aurPlace() { if (aur.v > 0.05) return; skyU.uPk.value = 0.15 + Math.random() * 0.85; skyU.uFr.value = Math.random() < 0.35 ? 0.5 + Math.random() * 0.5 : 0;      // 분홍·보라 양과 아래 분홍 테두리: 나타날 때마다 무작위
+function aurPlace() { if (aur.v > 0.05) return; { const n = 1 + Math.floor(Math.random() * 3), j = () => (Math.random() - 0.5) * 0.2;      // 띠 개수 1~3개, 서로 떨어진 자리
+    if (n === 1) { skyU.uRC.value.set(j() * 2, 0, 0); skyU.uRW.value.set(1.4, 0, 0); } else if (n === 2) { skyU.uRC.value.set(-0.65 + j(), 0.65 + j(), 0); skyU.uRW.value.set(0.52, 0.52, 0); } else { skyU.uRC.value.set(j(), 1.0 + j(), -1.0 + j()); skyU.uRW.value.set(0.4, 0.4, 0.4); } }
+  skyU.uPk.value = 0.15 + Math.random() * 0.85; skyU.uFr.value = Math.random() < 0.35 ? 0.5 + Math.random() * 0.5 : 0;      // 분홍·보라 양과 아래 분홍 테두리: 나타날 때마다 무작위
   skyU.uAurR.value.set(rad(-35 + Math.random() * 70), (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.5); }      // 하늘 높은 곳의 무작위 위치
 const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader: `uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uCloudCol;uniform vec3 uCloudSh;uniform float uStar;uniform float uCloud;uniform float uMoon;uniform float uAur;uniform float uDawn;uniform float uDance;uniform vec3 uAurR;uniform float uAT;uniform vec3 uMW;uniform float uPk;uniform float uFr;uniform float uT;varying vec3 vD;
+  fragmentShader: `uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uCloudCol;uniform vec3 uCloudSh;uniform float uStar;uniform float uCloud;uniform float uMoon;uniform float uAur;uniform float uDawn;uniform float uDance;uniform vec3 uAurR;uniform float uAT;uniform vec3 uMW;uniform float uPk;uniform float uFr;uniform vec3 uRC;uniform vec3 uRW;uniform float uT;varying vec3 vD;
     float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float h31(vec3 p){p=fract(p*vec3(443.897,441.423,437.195));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
@@ -511,20 +513,20 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.Shad
       if(uAur>0.01&&d.y>0.0){       // 오로라: 하늘 둥근 면 위에 리본 세 장. 아래 끝에서 위로 가는 빛줄기, 아래는 녹색 → 위로 보라·자홍
         float az=atan(d.x,-d.z)+uAurR.x,el=asin(clamp(d.y,0.0,1.0));vec3 aa=vec3(0.0),gw=vec3(0.0);
         for(int k=0;k<3;k++){float fk=float(k);
-          float ac=fk==0.0?0.0:(fk==1.0?0.85:-0.8),hw=fk==0.0?1.25:(fk==1.0?0.8:0.75),amp=fk==0.0?1.0:(fk==1.0?0.8:0.65);
+          float ac=fk==0.0?uRC.x:(fk==1.0?uRC.y:uRC.z),hw=fk==0.0?uRW.x:(fk==1.0?uRW.y:uRW.z),amp=fk==0.0?1.0:(fk==1.0?0.85:0.75);if(hw<=0.0)continue;      // 띠마다 하늘의 다른 자리 (겹치지 않음)
           float e0=(fk==0.0?0.25:(fk==1.0?0.36:0.3))+uAurR.y*0.1;float L=(fk==0.0?0.4:(fk==1.0?0.32:0.32));
           float dx=az-ac;float ends=smoothstep(hw,hw*0.55,abs(dx));if(ends<=0.0)continue;
           float be=e0+0.12*sin(az*1.9+uAT*0.05+fk*2.1)+0.045*sin(az*4.7-uAT*0.09+fk)+0.012*sin(az*16.0+uAT*0.14)+uDance*0.03*sin(az*4.1+uAT*0.12+fk);
           float Lh=L*(0.7+0.5*vn(vec2(az*2.4+fk*5.0,uAT*0.03)));
           float u=(el-be)/Lh;if(u<-0.1||u>1.15)continue;
-          float tl=(fk==0.0?0.35:(fk==1.0?-0.55:0.7))*(0.6+0.4*sin(uAT*0.01+fk));float ar=az+max(u,0.0)*Lh*tl;      // 빛줄기가 비스듬히 위로 퍼진다
+          float ar=az+max(u,0.0)*Lh*clamp(az*0.5,-0.7,0.7);      // 빛줄기는 모두 하늘 높은 한 점에서 부채꼴로 퍼진다 (교차 없음)
           float rays=(0.22+0.78*vn(vec2(ar*140.0+uAT*0.15,fk*13.0)))*(0.45+0.55*vn(vec2(ar*34.0-uAT*0.06,fk*7.0+3.0)))*(0.35+0.65*vn(vec2(az*3.1+uAT*0.02,fk*3.0+7.0)));
           float band=0.3+0.7*smoothstep(0.2,0.7,vn(vec2(az*1.6+uAT*0.012+fk*4.0,fk*11.0)));      // 밝은 띠와 어두운 틈
           float pk=uPk*(0.7+0.6*vn(vec2(az*1.4+fk*9.0,uAT*0.015)));
           vec3 col=vec3(0.15,1.0,0.45);
           col=mix(col,vec3(0.5,0.32,1.0),smoothstep(mix(0.55,0.18,pk),mix(0.85,0.45,pk),u));
           col=mix(col,vec3(1.15,0.2,0.62),smoothstep(mix(0.75,0.32,pk),mix(1.0,0.7,pk),u)*pk);
-          col=mix(col,vec3(1.0,0.3,0.55),smoothstep(0.03,-0.03,u)*uFr);
+          col=mix(col,vec3(1.0,0.3,0.55),smoothstep(0.03,-0.03,u)*uFr*0.6);
           float prof=smoothstep(-0.08,0.08,u)*mix(exp(-u*2.6),exp(-u*1.1)*0.85,pk)*smoothstep(1.15,0.7,u);
           aa+=col*prof*rays*amp*ends*band*2.3;
           gw+=col*exp(-abs(u-0.25)*2.2)*amp*ends*band*0.16;}
@@ -1162,6 +1164,7 @@ fetch('./models.json').then(r => r.json()).then(m => Promise.all(['props', 'walk
     drag(px, py = 0) { const f = (t, x, y) => canvas.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, bubbles: true })); f('pointerdown', 400, 400); f('pointermove', 400 + px, 400 + py); f('pointerup', 400 + px, 400 + py); return [orb, tlt]; },
     bird(n) { const b = n === 'eagle' ? eagle : owl; if (!b.g) return null; const v = b.g.position.clone(), rel = [+(v.x - pos.x).toFixed(1), +(v.y - pos.y).toFixed(1), +(v.z - pos.z).toFixed(1)]; v.project(camera); return { vis: b.g.visible, st: b.st || b.on, rel, scr: [+((v.x + 1) * 50).toFixed(1), +((1 - v.y) * 50).toFixed(1)] }; },
     pause() { paused = true; },
+    lay(n) { if (n === 1) { skyU.uRC.value.set(0, 0, 0); skyU.uRW.value.set(1.4, 0, 0); } else if (n === 2) { skyU.uRC.value.set(-0.65, 0.65, 0); skyU.uRW.value.set(0.52, 0.52, 0); } else { skyU.uRC.value.set(0, 1.0, -1.0); skyU.uRW.value.set(0.4, 0.4, 0.4); } },
     purp(v, fr = 0) { skyU.uPk.value = v; skyU.uFr.value = fr; skyU.uAT.value += 37; },
     aurT() { return [skyU.uAT.value, aSpd]; },
     star(ra, de) { const v = new THREE.Vector3(...starPts.userData.dir(ra, de)).multiplyScalar(285).add(camera.position).project(camera); return [+((v.x + 1) * 50).toFixed(1), +((1 - v.y) * 50).toFixed(1), v.z < 1]; },
