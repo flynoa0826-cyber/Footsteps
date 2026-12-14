@@ -511,7 +511,7 @@ const mtU = [0, 1, 2].map(() => ({ uCol: { value: new THREE.Color() }, uHaze: { 
 });
 
 /* ---------- 걷기 ---------- */
-const CH = 1.36, WS = CH / 1.5, CYCLE = 0.601 * WS, PERIOD = 1.112, SPEED = CYCLE / PERIOD, HALF = 0.459;      // 실제 여성의 걷기 녹화(CMU 26_01)를 옮긴 동작: 한 주기 보폭과 시간
+const CH = 1.36, WS = CH / 1.5, CYCLE = 0.598 * WS, PERIOD = 1.107, SPEED = CYCLE / PERIOD, HALF = 0.462;      // 실제 여성의 걷기 녹화(CMU 26_01)를 옮긴 동작: 한 주기 보폭과 시간
 let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
