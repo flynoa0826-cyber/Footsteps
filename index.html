@@ -259,18 +259,18 @@ const gPos = gGeo.attributes.position, gBase = gPos.array.slice();
 const gMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
 const uCut = { value: 0 }, uWk = { value: new THREE.Vector3() }, uFade = { value: 0 };
 function camCut(mat) {      // 자유뷰: 카메라와 인물 사이를 가리는 나무·바위 부분을 지워 인물이 늘 보이게 한다
-  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey;
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey; mat.transparent = true;      // 먼 나무·바위는 투명했다가 서서히 보인다
   mat.customProgramCacheKey = () => (key ? key.call(mat) : '') + 'cut';
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r); sh.uniforms.uCut = uCut; sh.uniforms.uWk = uWk; sh.uniforms.uFade = uFade;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCW=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW;uniform float uCut;uniform vec3 uWk;uniform float uFade;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW;uniform float uCut;uniform vec3 uWk;uniform float uFade;float fadeA = 1.0;')
       .replace('void main() {', `void main() {
-        if (uFade > 0.01) { float fdv = distance(vCW.xz, cameraPosition.xz); float fa = mix(1.0, smoothstep(46.0, 32.0, fdv), uFade); if (fa < fract(sin(dot(gl_FragCoord.xy, vec2(41.27, 19.13))) * 23421.631)) discard; }
+        if (uFade > 0.01) { float fdv = distance(vCW.xz, cameraPosition.xz); fadeA = mix(1.0, smoothstep(46.0, 32.0, fdv), uFade); if (fadeA < 0.003) discard; }
         if (uCut > 0.01) { vec3 cd = uWk - cameraPosition; float cl = length(cd); vec3 dn = cd / cl; vec3 cp = vCW - cameraPosition; float ct = dot(cp, dn);
           float cr = length(cp - dn * ct), rad = 1.05 + 0.25 * ct / cl;
           float hole = smoothstep(rad, rad - 0.35, cr) * step(0.0, ct) * smoothstep(cl - 0.2, cl - 0.9, ct) * uCut;
-          if (hole > fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453)) discard; }`);
+          if (hole > fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453)) discard; }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a *= fadeA;');
   };
 }
 function sparkle(mat, inst, amp) {      // 눈 표면의 반짝임 (바닥, 나무와 바위에 쌓인 눈)
@@ -842,11 +842,11 @@ const brMat = new THREE.ShaderMaterial({ uniforms: brU, transparent: true, depth
     #include <colorspace_fragment>
     }` });
 const br = ptObj(NB, brMat), bV = new Float32Array(NB * 3), brL = new Float32Array(NB), bT = new Float32Array(NB), bZ = new Float32Array(NB); br.p.renderOrder = 7;
-let bI = 0, brT = 0, brAcc = 0, brOut = false; const BR = { inh: 2.8, exh: 2.2, rest: 1.9 }, brP = new THREE.Vector3();
+let bI = 0, brT = 0, brAcc = 0, brOut = false, brPick = []; const BR = { inh: 2.8, exh: 2.2, rest: 1.9 }, brP = new THREE.Vector3();
 function breath(dt) {
   if (aurMode && aK > 0.6 && headB) {
     brT += dt; const cyc = BR.inh + BR.exh + BR.rest, t = brT % cyc, u = (t - BR.inh) / BR.exh;   // 들숨 → 날숨 → 잠깐 쉼
-    if (u > 0 && !brOut) { brOut = true; exhale(BR.exh); } if (u <= 0) brOut = false;
+    if (u > 0 && !brOut) { brOut = true; if (!brPick.length) { const k = 1 + (Math.random() < 0.5 ? 1 : 0), ix = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, k); brPick = [0, 1, 2, 3, 4].map(n => ix.includes(n)); } if (brPick.shift()) exhale(BR.exh); }      // 숨 5번 중 1~2번만 소리 if (u <= 0) brOut = false;
     if (u > 0 && u < 1) {
       const flow = Math.sin(Math.PI * Math.pow(u, 0.6));          // 내쉬기 시작할 때 세고 끝으로 갈수록 약해진다
       brAcc += dt * 34 * flow;
