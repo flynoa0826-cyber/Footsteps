@@ -511,7 +511,7 @@ const mtU = [0, 1, 2].map(() => ({ uCol: { value: new THREE.Color() }, uHaze: { 
 });
 
 /* ---------- 걷기 ---------- */
-const CH = 1.36, WS = CH / 1.5, CYCLE = 0.598 * WS, PERIOD = 1.107, SPEED = CYCLE / PERIOD, HALF = 0.462;      // 실제 여성의 걷기 녹화(CMU 26_01)를 옮긴 동작: 한 주기 보폭과 시간
+const CH = 1.36, WS = CH / 1.5, CYCLE = 0.705 * WS, PERIOD = 1.305, SPEED = CYCLE / PERIOD, HALF = 0.539;      // 다리는 차분한 어른 걸음(CMU 37_01), 상체·팔은 여성 걸음(CMU 26_01)을 옮긴 동작: 한 주기 보폭과 시간
 let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
@@ -537,14 +537,14 @@ function advance(dt, quiet) {
   const o = pose(), rx = -o.dz, rz = o.dx;
   const n = Math.floor(stepPhase(s) * 2);                       // 발이 눈에 닿는 순간 (오른발, 왼발 번갈아)
   while (stepN < n) {
-    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.29 * WS, w = 0.07 * WS * side;
+    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.305 * WS, w = 0.075 * WS * side;
     const x = pos.x + o.dx * f + rx * w, z = pos.z + o.dz * f + rz * w;
     stamp(x, z, o.ry - side * 0.07, uTime.value);
     if (!quiet) { kick(x, terrainY(x, z), z, 4, o.dx, o.dz, 0.4, 0.8, 0.5); if (onStep) onStep(side); }
   }
   const m = Math.floor(stepPhase(s) * 2 - 0.42);                 // 뒷발이 눈에서 빠져나오는 순간
   while (liftN < m) {
-    liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.13 * WS, w = 0.07 * WS * side;
+    liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.14 * WS, w = 0.075 * WS * side;
     if (!quiet) kick(pos.x + o.dx * f + rx * w, pos.y + 0.05, pos.z + o.dz * f + rz * w, 2, -o.dx * 0.6, -o.dz * 0.6, 0.3, 0.8, 0.5);
   }
 }
