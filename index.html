@@ -511,10 +511,13 @@ const mtU = [0, 1, 2].map(() => ({ uCol: { value: new THREE.Color() }, uHaze: { 
 });
 
 /* ---------- 걷기 ---------- */
-const CH = 1.36, WS = CH / 1.5, CYCLE = 0.8375 * WS, PERIOD = 1.535, SPEED = CYCLE / PERIOD;      // 실제 사람의 걷기 녹화(CMU 07_04)를 옮긴 동작: 한 주기 보폭과 시간
+const CH = 1.36, WS = CH / 1.5, CYCLE = 0.601 * WS, PERIOD = 1.112, SPEED = CYCLE / PERIOD, HALF = 0.459;      // 실제 여성의 걷기 녹화(CMU 26_01)를 옮긴 동작: 한 주기 보폭과 시간
 let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
+// 녹화된 걸음은 오른발·왼발 보폭이 조금 달라, 발이 땅에서 미끄러지지 않도록 반 주기마다 재생 속도를 나눠 맞춘다
+function warp(p) { return p < HALF ? p / HALF * 0.5 : 0.5 + (p - HALF) / (1 - HALF) * 0.5; }
+function stepPhase(sv) { const c = sv / CYCLE, i = Math.floor(c); return i + warp(c - i); }
 const SPD = [0, 0.5, 1, 1.5]; let spdLv = 2;      // 걸음 속도 1~3단계 (오로라 보기에서는 1단계 속도로 고정)
 let aurMode = false, aK = 0, spd = 1, headB = null, spineB = null; const qW = new THREE.Quaternion(), qP = new THREE.Quaternion(), qInv = new THREE.Quaternion(), axR = new THREE.Vector3(), axY = new THREE.Vector3(0, 1, 0);
 function tiltBack(bone, ang, ry) {      // 뼈를 화면 기준으로 뒤로 젖힌다 (하늘을 올려다보는 자세)
@@ -525,23 +528,23 @@ function pose() {
   const z = -s, x = pathX(z), d = pathD(z), il = 1 / Math.sqrt(1 + d * d), dx = -d * il, dz = -il;
   pos.set(x, terrainY(x, z), z);
   walker.position.copy(pos); walker.position.y -= 0.035; walker.rotation.y = Math.atan2(-dx, -dz);
-  if (mixer) mixer.setTime(((s / CYCLE) % 1) * clipDur);
+  if (mixer) mixer.setTime(warp((s / CYCLE) % 1) * clipDur);
   if (aK > 0.002 && headB) { const e = aK * aK * (3 - 2 * aK); tiltBack(spineB, rad(7) * e, walker.rotation.y); tiltBack(headB, rad(27) * e, walker.rotation.y); }
   return { dx, dz, ry: walker.rotation.y };
 }
 function advance(dt, quiet) {
   spd += ((aurMode ? 0.5 : SPD[spdLv]) - spd) * (1 - Math.exp(-dt * 1.5)); s += SPEED * spd * dt; uTime.value += dt;
   const o = pose(), rx = -o.dz, rz = o.dx;
-  const n = Math.floor(s / CYCLE * 2);                       // 발이 눈에 닿는 순간 (오른발, 왼발 번갈아)
+  const n = Math.floor(stepPhase(s) * 2);                       // 발이 눈에 닿는 순간 (오른발, 왼발 번갈아)
   while (stepN < n) {
-    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.365 * WS, w = 0.12 * WS * side;
+    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.29 * WS, w = 0.07 * WS * side;
     const x = pos.x + o.dx * f + rx * w, z = pos.z + o.dz * f + rz * w;
     stamp(x, z, o.ry - side * 0.07, uTime.value);
     if (!quiet) { kick(x, terrainY(x, z), z, 4, o.dx, o.dz, 0.4, 0.8, 0.5); if (onStep) onStep(side); }
   }
-  const m = Math.floor(s / CYCLE * 2 - 0.4);                 // 뒷발이 눈에서 빠져나오는 순간
+  const m = Math.floor(stepPhase(s) * 2 - 0.42);                 // 뒷발이 눈에서 빠져나오는 순간
   while (liftN < m) {
-    liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.15 * WS, w = 0.12 * WS * side;
+    liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.13 * WS, w = 0.07 * WS * side;
     if (!quiet) kick(pos.x + o.dx * f + rx * w, pos.y + 0.05, pos.z + o.dz * f + rz * w, 2, -o.dx * 0.6, -o.dz * 0.6, 0.3, 0.8, 0.5);
   }
 }
@@ -1005,7 +1008,7 @@ fetch('./models.json').then(r => r.json()).then(m => Promise.all(['props', 'walk
   mixer = new THREE.AnimationMixer(model); const clip = wk.animations[0]; clipDur = clip.duration; mixer.clipAction(clip).play();
   lamp = new THREE.SpotLight('#ffd9a8', 0, 8, 0.6, 0.95, 1.0); lamp.position.set(0, 1.55, -0.1); lamp.target.position.set(0, 0, -2.6); walker.add(lamp, lamp.target);
   resize(); setTarget('morning', true); applyLook(1);
-  s = 30; stepN = Math.floor(s / CYCLE * 2); liftN = Math.floor(s / CYCLE * 2 - 0.2); uTime.value = 0;
+  s = 30; stepN = Math.floor(stepPhase(s) * 2); liftN = Math.floor(stepPhase(s) * 2 - 0.42); uTime.value = 0;
   for (let i = 0; i < 700; i++) advance(1 / 30, true);        // 시작할 때 이미 걸어온 발자국이 보이도록
   camX = pos.x; camZ = pos.z + TB; world(0, true);
   msg.remove(); gate.classList.add('on');
