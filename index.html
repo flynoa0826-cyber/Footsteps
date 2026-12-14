@@ -103,6 +103,14 @@ body.noui .fps{display:none}
 .hud,.ver,.fps,.qbtn,.qpanel{transition:opacity .8s}
 body.idle .hud,body.idle .ver,body.idle .fps,body.idle .qbtn,body.idle .qpanel{opacity:0;pointer-events:none}
 @media (max-width:560px){#uibtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px)}#qbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 112px)}.qpanel{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}
+@media (max-width:560px){
+.hud{left:calc(50% - 75px);transform:none;bottom:max(20px,env(safe-area-inset-bottom));max-width:none}
+.bars{gap:6px}.bar{padding:4px;gap:2px}.ic{width:36px;height:36px}.ic svg{width:22px;height:22px}
+.qbtn{width:44px;height:44px}.qbtn svg{width:20px;height:20px}
+#qbtn,#uibtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 1px)}#qbtn{left:calc(50% - 175px)}#uibtn{left:calc(50% - 125px)}
+.qpanel{left:12px;width:calc(100% - 24px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);max-height:52vh}
+.hud .pop{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px)}
+}
 </style>
 </head>
 <body>
@@ -902,10 +910,10 @@ let popOpen = null;
 function placePop() {      // 옵션창을 누른 아이콘의 가로 중앙에 맞춘다 (화면 밖으로 나가지 않게)
   const q = POPS.find(x => x[1] === popOpen); if (!q) return; const pe = document.getElementById(q[1]), be = document.getElementById(q[0]); pe.style.transform = 'none';
   const pr = pe.getBoundingClientRect(), br = be.getBoundingClientRect(); let dx = br.left + br.width / 2 - (pr.left + pr.width / 2);
-  const lm = innerWidth <= 560 ? 70 : 8;      // 좁은 화면에서는 왼쪽 아래 버튼을 가리지 않게
+  const lm = 8;      // 화면 가장자리에서 8px 안쪽
   dx = Math.min(innerWidth - 8 - pr.right, dx); dx = Math.max(lm - pr.left, dx); pe.style.transform = 'translateX(' + dx.toFixed(1) + 'px)';
 }
-function openPop(id) { popOpen = id; POPS.forEach(([b, p]) => { const on = p === id; document.getElementById(p).hidden = !on; document.getElementById(b).setAttribute('aria-expanded', String(on)); }); placePop(); }
+function openPop(id) { popOpen = id; if (id && !qpanel.hidden) openSaved(false); POPS.forEach(([b, p]) => { const on = p === id; document.getElementById(p).hidden = !on; document.getElementById(b).setAttribute('aria-expanded', String(on)); }); placePop(); }
 addEventListener('resize', placePop);
 function openVol(on) { openPop(on ? 'volPop' : null); }
 onStep = side => {
@@ -966,7 +974,7 @@ function renderSaved() {
     li.append(t, b); qlist.append(li);
   });
 }
-function openSaved(on) { qpanel.hidden = !on; qbtn.setAttribute('aria-expanded', String(on)); }
+function openSaved(on) { if (on && typeof openPop === 'function') openPop(null); qpanel.hidden = !on; qbtn.setAttribute('aria-expanded', String(on)); }
 qbtn.addEventListener('click', () => openSaved(qpanel.hidden));
 document.getElementById('qclose').addEventListener('click', () => openSaved(false));
 addEventListener('keydown', e => { if (e.key === 'Escape') openSaved(false); });
