@@ -7,6 +7,7 @@
 <meta name="claude:search" content="눈 덮인 숲길을 걷는 캐릭터를 위에서 내려다보는 3D 힐링 장면 시험판 V0.19입니다. 뒤에서 따라가며 좌우로 돌려 볼 수 있는 3인칭 후방 시점과 시간대별 하늘이 들어 있습니다. 선택한 명언을 모아 보는 명언 모음이 들어 있습니다. 사슴, 너구리, 토끼, 올빼미, 독수리가 가끔 나타나고 시냇물, 눈 반짝임, 실제 녹음된 눈 밟는 소리가 들어 있습니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inknut+Antiqua:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>document.documentElement.classList.toggle('mob', matchMedia('(pointer:coarse) and (hover:none)').matches);</script>
 <style>
 :root{--ink:#2a2742;--glass:rgba(42,39,66,.6);--line:rgba(255,255,255,.26)}
 *{box-sizing:border-box}
@@ -20,7 +21,7 @@ body.free:not(.aur) canvas#c{cursor:grab}body.dragging canvas#c{cursor:grabbing}
 .bkA{display:none;position:fixed;inset:0;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,transparent 44%,#000 66%),radial-gradient(ellipse var(--hw,30vh) var(--hh,34vh) at var(--hx,calc(50% - 17vh + 11.5vw)) var(--hy,52%),#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 44%,#000 66%),radial-gradient(ellipse var(--hw,30vh) var(--hh,34vh) at var(--hx,calc(50% - 17vh + 11.5vw)) var(--hy,52%),#000 62%,transparent 100%)}
 .bkA2{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,transparent 60%,#000 86%);mask-image:linear-gradient(to bottom,transparent 60%,#000 86%)}
 body.aur .bk{display:none}body.aur .bkA{display:block}
-@media (max-aspect-ratio:1/1){body{--hw:24vw;--hh:17vh}}
+@media (max-aspect-ratio:1/1){html.mob body{--hw:24vw;--hh:17vh}}
 @media (min-width:561px){body.aur .quote{left:68%;max-width:min(520px,calc(64% - 20px))}}
 .glow{position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.75}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(40,34,70,0) 58%,rgba(40,34,70,.2) 100%)}
@@ -107,15 +108,20 @@ body.idle .hud,body.idle .ver,body.idle .fps,body.idle .qbtn,body.idle .qpanel{o
 @media (max-width:560px){#uibtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px)}#qbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 112px)}.qpanel{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}
 .ic{position:relative}.ic[aria-expanded="true"]{box-shadow:none}
 .ic[aria-expanded="true"]::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
-@media (max-width:560px){
-body{--s:clamp(32px,calc((100vw - 104px) / 8),44px);--c:calc(var(--s) + 10px);--x:calc((100vw - 8 * var(--s) - 72px) / 2);--bb:max(20px,env(safe-area-inset-bottom))}
-.bar{padding:4px;gap:2px}.bars{gap:8px}.ic{width:var(--s);height:var(--s)}.ic svg{width:calc(var(--s) * .6);height:calc(var(--s) * .6)}
-.qbtn{width:var(--c);height:var(--c)}.qbtn svg{width:calc(var(--s) * .55);height:calc(var(--s) * .55)}
-#uibtn,#qbtn{bottom:var(--bb)}#uibtn{left:var(--x)}#qbtn{left:calc(var(--x) + var(--c) + 8px)}
-.hud{left:calc(var(--x) + 2 * var(--c) + 16px);right:auto;transform:none;bottom:var(--bb);max-width:none}
-.hud .pop{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bb) + var(--c) + 10px)}
-.qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + var(--c) + 10px);max-height:52vh}
-}
+/* 모바일 기기(터치 전용)에서만: 버튼 한 줄 */
+html.mob body{--s:clamp(32px,calc((100vw - 104px) / 8),44px);--c:calc(var(--s) + 10px);--x:calc((100vw - 8 * var(--s) - 72px) / 2);--bb:max(20px,env(safe-area-inset-bottom))}
+html.mob .bar{padding:4px;gap:2px}
+html.mob .bars{gap:8px}
+html.mob .ic{width:var(--s);height:var(--s)}
+html.mob .ic svg{width:calc(var(--s) * .6);height:calc(var(--s) * .6)}
+html.mob .qbtn{width:var(--c);height:var(--c)}
+html.mob .qbtn svg{width:calc(var(--s) * .55);height:calc(var(--s) * .55)}
+html.mob #uibtn,html.mob #qbtn{bottom:var(--bb)}
+html.mob #uibtn{left:var(--x)}
+html.mob #qbtn{left:calc(var(--x) + var(--c) + 8px)}
+html.mob .hud{left:calc(var(--x) + 2 * var(--c) + 16px);right:auto;transform:none;bottom:var(--bb);max-width:none}
+html.mob .hud .pop{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bb) + var(--c) + 10px)}
+html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + var(--c) + 10px);max-height:52vh}
 </style>
 </head>
 <body>
@@ -170,7 +176,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 /* ---------- 기본 함수 ---------- */
-const PI = Math.PI, rad = d => d * PI / 180;
+const PI = Math.PI, rad = d => d * PI / 180, MOB = document.documentElement.classList.contains('mob');      // 모바일 기기(터치 전용)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function h2(i, j, k = 0) {
@@ -871,7 +877,7 @@ function world(dt, snap) {
   aK += ((aurMode ? 1 : 0) - aK) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); const ea = aK * aK * (3 - 2 * aK);
   if (ea > 0.001) {      // 오로라 보기: 어깨 뒤에서 머리 너머로 하늘을 올려다본다
     const ry = walker.rotation.y + rad(24), fx = -Math.sin(ry), fz = -Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry);      // 카메라를 오른쪽 뒤로 돌려 인물의 오른쪽 옆면이 살짝 보이게 한다
-    const por = camera.aspect < 1, AD = por ? 2.15 : 1.12;      // 세로 화면: 인물을 옮기지 않고 머리~어깨가 화면 높이의 1/3쯤 되게 뒤로 물러난다
+    const por = MOB && camera.aspect < 1, AD = por ? 2.15 : 1.12;      // 세로 화면: 인물을 옮기지 않고 머리~어깨가 화면 높이의 1/3쯤 되게 뒤로 물러난다
     aP.set(pos.x - fx * AD + rx * 0.07, pos.y + 0.8, pos.z - fz * AD + rz * 0.07); const lat = por ? 0 : 1.5; aL.set(aP.x + fx * 10 + rx * lat, aP.y + (por ? 2.1 : 2.7), aP.z + fz * 10 + rz * lat);
     camera.position.lerp(aP, ea); vT.lerp(aL, ea); camera.lookAt(vT);
     if (headB) { camera.updateMatrixWorld(); headB.getWorldPosition(hdP); hdP.project(camera); const bs = document.body.style; bs.setProperty('--hx', ((hdP.x + 1) * 50).toFixed(1) + '%'); bs.setProperty('--hy', ((1 - hdP.y) * 50 + 6).toFixed(1) + '%'); }      // 흐림 영역을 인물에 맞춘다
@@ -919,7 +925,7 @@ function world(dt, snap) {
 }
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  camD = 37 * clamp(1.15 / camera.aspect, 1, 1.35) / (camera.aspect < 1 ? 1.2 : 1);      // 세로 화면(모바일) 버드아이뷰는 20% 더 가까이 camera.updateProjectionMatrix();
+  camD = 37 * clamp(1.15 / camera.aspect, 1, 1.35) / (MOB ? 1.2 : 1);      // 모바일 기기 버드아이뷰만 1.2배 확대 (가로·세로 같은 비율) camera.updateProjectionMatrix();
   vpH = h * renderer.getPixelRatio(); uPx.value = vpH / (2 * Math.tan(rad(camera.fov / 2)));
 }
 addEventListener('resize', resize);
@@ -975,7 +981,7 @@ let popOpen = null;
 function placePop() {      // 옵션창을 누른 아이콘의 가로 중앙에 맞춘다 (화면 밖으로 나가지 않게)
   const q = POPS.find(x => x[1] === popOpen); if (!q) return; const pe = document.getElementById(q[1]), be = document.getElementById(q[0]); pe.style.transform = 'none';
   const pr = pe.getBoundingClientRect(), br = be.getBoundingClientRect(); let dx = br.left + br.width / 2 - (pr.left + pr.width / 2);
-  const lm = 8;      // 화면 가장자리에서 8px 안쪽
+  const lm = innerWidth <= 560 && !MOB ? 70 : 8;      // PC 좁은 창에서는 왼쪽 아래 버튼을 가리지 않게
   dx = Math.min(innerWidth - 8 - pr.right, dx); dx = Math.max(lm - pr.left, dx); pe.style.transform = 'translateX(' + dx.toFixed(1) + 'px)';
 }
 function openPop(id) { popOpen = id; if (id && !qpanel.hidden) openSaved(false); POPS.forEach(([b, p]) => { const on = p === id; document.getElementById(p).hidden = !on; document.getElementById(b).setAttribute('aria-expanded', String(on)); }); placePop(); }
