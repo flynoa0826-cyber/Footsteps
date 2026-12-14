@@ -882,7 +882,8 @@ function world(dt, snap) {
     camera.position.lerp(aP, ea); vT.lerp(aL, ea); camera.lookAt(vT);
     if (headB) { camera.updateMatrixWorld(); headB.getWorldPosition(hdP); hdP.project(camera); const bs = document.body.style; bs.setProperty('--hx', ((hdP.x + 1) * 50).toFixed(1) + '%'); bs.setProperty('--hy', ((1 - hdP.y) * 50 + 6).toFixed(1) + '%'); }      // 흐림 영역을 인물에 맞춘다
   }
-  const fov = (FOV + (52 - FOV) * e) * (1 - ea) + 40 * ea; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  const fB = MOB ? 2 * Math.atan(Math.tan(rad(FOV / 2)) / 1.2) * 180 / PI : FOV;      // 모바일 기기 버드아이뷰: 카메라는 그대로, 화면 가운데 기준 1.2배 확대
+  const fov = (fB + (52 - fB) * e) * (1 - ea) + 40 * ea; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   uPx.value = vpH / (2 * Math.tan(rad(fov / 2)));
   scene.fog.near = camD * 1.05 + (13 - camD * 1.05) * e; scene.fog.far = camD + 90 + (50 - camD - 90) * e;
   sky.position.copy(camera.position); mts.forEach(m => m.position.set(camera.position.x, camY, camera.position.z)); skyU.uCloud.value = snowCur;
@@ -925,7 +926,7 @@ function world(dt, snap) {
 }
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  camD = 37 * clamp(1.15 / camera.aspect, 1, 1.35) / (MOB ? 1.2 : 1);      // 모바일 기기 버드아이뷰만 1.2배 확대 (가로·세로 같은 비율) camera.updateProjectionMatrix();
+  camD = 37 * clamp(1.15 / camera.aspect, 1, 1.35); camera.updateProjectionMatrix();
   vpH = h * renderer.getPixelRatio(); uPx.value = vpH / (2 * Math.tan(rad(camera.fov / 2)));
 }
 addEventListener('resize', resize);
