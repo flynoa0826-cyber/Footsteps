@@ -17,9 +17,11 @@ body.free:not(.aur) canvas#c{cursor:grab}body.dragging canvas#c{cursor:grabbing}
 .bk1{backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px);-webkit-mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 26%,#000 46%);mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 26%,#000 46%)}
 .bk2{backdrop-filter:blur(3.5px);-webkit-backdrop-filter:blur(3.5px);-webkit-mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 42%,#000 66%);mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 42%,#000 66%)}
 .bk3{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 60%,#000 92%);mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,transparent 60%,#000 92%)}
-.bkA{display:none;position:fixed;inset:0;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,transparent 44%,#000 66%),radial-gradient(ellipse 30vh 34vh at calc(50% - 17vh + 11.5vw) 52%,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 44%,#000 66%),radial-gradient(ellipse 30vh 34vh at calc(50% - 17vh + 11.5vw) 52%,#000 62%,transparent 100%)}
+.bkA{display:none;position:fixed;inset:0;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,transparent 44%,#000 66%),radial-gradient(ellipse var(--hw,30vh) var(--hh,34vh) at var(--hx,calc(50% - 17vh + 11.5vw)) var(--hy,52%),#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 44%,#000 66%),radial-gradient(ellipse var(--hw,30vh) var(--hh,34vh) at var(--hx,calc(50% - 17vh + 11.5vw)) var(--hy,52%),#000 62%,transparent 100%)}
 .bkA2{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,transparent 60%,#000 86%);mask-image:linear-gradient(to bottom,transparent 60%,#000 86%)}
 body.aur .bk{display:none}body.aur .bkA{display:block}
+@media (max-aspect-ratio:1/1){body{--hw:24vw;--hh:17vh}}
+@media (min-width:561px){body.aur .quote{left:68%;max-width:min(520px,calc(64% - 20px))}}
 .glow{position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.75}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(40,34,70,0) 58%,rgba(40,34,70,.2) 100%)}
 .ver{position:fixed;left:16px;top:16px;font-size:14px;font-weight:600;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -249,15 +251,16 @@ const GW = 122, GD = 104, GS = 0.45, gnx = Math.round(GW / GS), gnz = Math.round
 const gGeo = new THREE.PlaneGeometry(GW, GD, gnx, gnz); gGeo.rotateX(-PI / 2);
 const gPos = gGeo.attributes.position, gBase = gPos.array.slice();
 const gMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
-const uCut = { value: 0 }, uWk = { value: new THREE.Vector3() };
+const uCut = { value: 0 }, uWk = { value: new THREE.Vector3() }, uFade = { value: 0 };
 function camCut(mat) {      // 자유뷰: 카메라와 인물 사이를 가리는 나무·바위 부분을 지워 인물이 늘 보이게 한다
   const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey;
   mat.customProgramCacheKey = () => (key ? key.call(mat) : '') + 'cut';
   mat.onBeforeCompile = (sh, r) => {
-    if (prev) prev(sh, r); sh.uniforms.uCut = uCut; sh.uniforms.uWk = uWk;
+    if (prev) prev(sh, r); sh.uniforms.uCut = uCut; sh.uniforms.uWk = uWk; sh.uniforms.uFade = uFade;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCW=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW;uniform float uCut;uniform vec3 uWk;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW;uniform float uCut;uniform vec3 uWk;uniform float uFade;')
       .replace('void main() {', `void main() {
+        if (uFade > 0.01) { float fdv = distance(vCW.xz, cameraPosition.xz); float fa = mix(1.0, smoothstep(46.0, 32.0, fdv), uFade); if (fa < fract(sin(dot(gl_FragCoord.xy, vec2(41.27, 19.13))) * 23421.631)) discard; }
         if (uCut > 0.01) { vec3 cd = uWk - cameraPosition; float cl = length(cd); vec3 dn = cd / cl; vec3 cp = vCW - cameraPosition; float ct = dot(cp, dn);
           float cr = length(cp - dn * ct), rad = 1.05 + 0.25 * ct / cl;
           float hole = smoothstep(rad, rad - 0.35, cr) * step(0.0, ct) * smoothstep(cl - 0.2, cl - 0.9, ct) * uCut;
@@ -808,10 +811,11 @@ const brMat = new THREE.ShaderMaterial({ uniforms: brU, transparent: true, depth
     #include <colorspace_fragment>
     }` });
 const br = ptObj(NB, brMat), bV = new Float32Array(NB * 3), brL = new Float32Array(NB), bT = new Float32Array(NB), bZ = new Float32Array(NB); br.p.renderOrder = 7;
-let bI = 0, brT = 0, brAcc = 0; const BR = { inh: 1.9, exh: 1.5, rest: 0.9 }, brP = new THREE.Vector3();
+let bI = 0, brT = 0, brAcc = 0, brOut = false; const BR = { inh: 2.8, exh: 2.2, rest: 1.9 }, brP = new THREE.Vector3();
 function breath(dt) {
   if (aurMode && aK > 0.6 && headB) {
     brT += dt; const cyc = BR.inh + BR.exh + BR.rest, t = brT % cyc, u = (t - BR.inh) / BR.exh;   // 들숨 → 날숨 → 잠깐 쉼
+    if (u > 0 && !brOut) { brOut = true; exhale(BR.exh); } if (u <= 0) brOut = false;
     if (u > 0 && u < 1) {
       const flow = Math.sin(Math.PI * Math.pow(u, 0.6));          // 내쉬기 시작할 때 세고 끝으로 갈수록 약해진다
       brAcc += dt * 34 * flow;
@@ -824,7 +828,7 @@ function breath(dt) {
         brL[i] = 1; bT[i] = 1.6 + Math.random() * 1.0; bZ[i] = 0.6 + Math.random() * 0.8;
       }
     }
-  } else { brT = 0; brAcc = 0; }
+  } else { brT = 0; brAcc = 0; brOut = false; }
   for (let i = 0; i < NB; i++) {
     if (brL[i] <= 0) { br.a[i] = 0; continue; }
     const j = i * 3, dr = Math.exp(-dt * 1.5); brL[i] -= dt / bT[i];
@@ -844,6 +848,7 @@ function setAur(on) {
 let view = 'bird', vB = 0, camY = 0, vpH = 1; const RD = 3.3, RH = 1.42, rP = new THREE.Vector3(), rL = new THREE.Vector3(), bP = new THREE.Vector3(), bL = new THREE.Vector3(); let rInit = false;
 let orb = 0, orbS = 0, tlt = 0, tltS = 0; const TMIN = -0.12, TMAX = 40 * Math.PI / 180, OMAX = 60 * Math.PI / 180; const oP = new THREE.Vector2(), oL = new THREE.Vector2();      // 3인칭 후방: 인물 둘레 원형 레일 위 카메라 각도 (좌우 60°, 위 40°까지)
 function setView(v, instant) { if (v === 'free') v = 'rear'; if (v !== view || v !== 'rear') { orb = 0; tlt = 0; } orbS = Math.atan2(Math.sin(orbS), Math.cos(orbS)); view = v; document.body.classList.toggle('free', v === 'rear'); if (instant) { vB = v === 'bird' ? 0 : 1; rInit = false; } document.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }
+const hdP = new THREE.Vector3();
 function world(dt, snap) {
   const k = snap ? 1 : 1 - Math.exp(-dt * 2.0);
   camX += (pos.x - camX) * k; camZ += (pos.z + TB - camZ) * k; camY += (pos.y - camY) * k;
@@ -861,13 +866,15 @@ function world(dt, snap) {
   const lx0 = pos.x + oL.x * oc + oL.y * os, lz0 = pos.z - oL.x * os + oL.y * oc, ly0 = pos.y * 0.6 + terrainY(lx0, lz0) * 0.4 + 0.98, K = (D0 + 7) / D0;
   const lx = lx0 + (px + (pos.x - px) * K - lx0) * sw, lz = lz0 + (pz + (pos.z - pz) * K - lz0) * sw;
   rL.x = lx; rL.z = lz; rL.y += (ly0 + (rP.y + (WY - rP.y) * K - ly0) * sw - rL.y) * kr;
-  uCut.value = Math.abs(orbS) > 0.05 || tltS > 0.05 ? e * (1 - aK) : 0; uWk.value.set(pos.x, pos.y + 0.8, pos.z);
+  uCut.value = Math.abs(orbS) > 0.05 || tltS > 0.05 ? e * (1 - aK) : 0; uFade.value = e;      // 3인칭 후방·오로라 뷰: 먼 나무가 서서히 나타난다 uWk.value.set(pos.x, pos.y + 0.8, pos.z);
   camera.position.lerpVectors(bP, rP, e); vT.lerpVectors(bL, rL, e); camera.lookAt(vT);
   aK += ((aurMode ? 1 : 0) - aK) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); const ea = aK * aK * (3 - 2 * aK);
   if (ea > 0.001) {      // 오로라 보기: 어깨 뒤에서 머리 너머로 하늘을 올려다본다
     const ry = walker.rotation.y + rad(24), fx = -Math.sin(ry), fz = -Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry);      // 카메라를 오른쪽 뒤로 돌려 인물의 오른쪽 옆면이 살짝 보이게 한다
-    aP.set(pos.x - fx * 1.12 + rx * 0.07, pos.y + 0.8, pos.z - fz * 1.12 + rz * 0.07); aL.set(aP.x + fx * 10 + rx * 1.5, aP.y + 2.7, aP.z + fz * 10 + rz * 1.5);
+    const por = camera.aspect < 1, AD = por ? 2.15 : 1.12;      // 세로 화면: 인물을 옮기지 않고 머리~어깨가 화면 높이의 1/3쯤 되게 뒤로 물러난다
+    aP.set(pos.x - fx * AD + rx * 0.07, pos.y + 0.8, pos.z - fz * AD + rz * 0.07); const lat = por ? 0 : 1.5; aL.set(aP.x + fx * 10 + rx * lat, aP.y + (por ? 2.1 : 2.7), aP.z + fz * 10 + rz * lat);
     camera.position.lerp(aP, ea); vT.lerp(aL, ea); camera.lookAt(vT);
+    if (headB) { camera.updateMatrixWorld(); headB.getWorldPosition(hdP); hdP.project(camera); const bs = document.body.style; bs.setProperty('--hx', ((hdP.x + 1) * 50).toFixed(1) + '%'); bs.setProperty('--hy', ((1 - hdP.y) * 50 + 6).toFixed(1) + '%'); }      // 흐림 영역을 인물에 맞춘다
   }
   const fov = (FOV + (52 - FOV) * e) * (1 - ea) + 40 * ea; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   uPx.value = vpH / (2 * Math.tan(rad(fov / 2)));
@@ -912,7 +919,7 @@ function world(dt, snap) {
 }
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  camD = 37 * clamp(1.15 / camera.aspect, 1, 1.35); camera.updateProjectionMatrix();
+  camD = 37 * clamp(1.15 / camera.aspect, 1, 1.35) / (camera.aspect < 1 ? 1.2 : 1);      // 세로 화면(모바일) 버드아이뷰는 20% 더 가까이 camera.updateProjectionMatrix();
   vpH = h * renderer.getPixelRatio(); uPx.value = vpH / (2 * Math.tan(rad(camera.fov / 2)));
 }
 addEventListener('resize', resize);
@@ -925,6 +932,16 @@ function level(buf) {
   let k = 0.075 / Math.sqrt(sq / d.length); if (pk * k > 0.95) k = 0.95 / pk; for (let i = 0; i < d.length; i++) d[i] *= k; return buf;
 }
 let lastCrunch = -1;
+let brBuf = null;
+function exhale(dur) {      // 내쉬는 숨소리: 넓은 대역의 부드러운 바람 소리 ("후-")
+  if (!AC || !sndOn) return;
+  if (!brBuf) { const n = Math.floor(AC.sampleRate * 3); brBuf = AC.createBuffer(1, n, AC.sampleRate); const d = brBuf.getChannelData(0); let b = 0; for (let i = 0; i < n; i++) { b = 0.6 * b + 0.4 * (Math.random() * 2 - 1); d[i] = b; } }
+  const t = AC.currentTime, src = AC.createBufferSource(); src.buffer = brBuf;
+  const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450; hp.Q.value = 0.4;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1900, t); lp.frequency.linearRampToValueAtTime(1100, t + dur); lp.Q.value = 0.3;
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.28); g.gain.setTargetAtTime(0, t + 0.5, dur / 3.2);
+  src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.8);
+}
 function startAudio() {
   if (AC) return true;
   try {
