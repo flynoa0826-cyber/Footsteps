@@ -1030,37 +1030,28 @@ function exhale(dur) {      // 내쉬는 숨소리: 넓은 대역의 부드러�
   src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.8);
 }
 // 오로라 뷰 음악: 단조로운 우주 분위기 곡. 16초 한 바퀴를 미리 만들어 이음매 없이 반복한다
-const MUS_LEN = 16, MUS_FADE = 2.5;
+const MUS_LEN = 8, MUS_FADE = 2.5;
 let musBuf = null, musSrc = null, musG = null, musMaking = false;
 function makeMusic() {
   if (musBuf || musMaking || !AC) return; musMaking = true;
-  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, SR = 44100, TAIL = 7, oc = new C(2, SR * (MUS_LEN + TAIL), SR);
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, SR = 44100, PRE = MUS_LEN * 2, oc = new C(2, SR * (PRE + MUS_LEN), SR);      // 잔향이 고르게 찬 뒤의 한 바퀴만 잘라 쓴다
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   // 잔향: 3.5초 동안 줄어드는 잡음
   const ir = oc.createBuffer(2, SR * 3.5, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6); }
   const rv = oc.createConvolver(); rv.buffer = ir; const wet = oc.createGain(); wet.gain.value = 0.55; rv.connect(wet); wet.connect(oc.destination);
   const dry = oc.createGain(); dry.gain.value = 0.5; dry.connect(oc.destination);
-  const bus = oc.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 2600; bus.Q.value = 0.3; bus.connect(dry); bus.connect(rv);
-  // 바닥 화음: 두 화음이 8초마다 천천히 오간다 (A단조 9 ↔ F장7)
-  const CH = [[45, 52, 57, 60, 64, 71], [41, 48, 53, 57, 64, 67]];
-  CH.forEach((ch, k) => { const t0 = k * 8; ch.forEach((m, j) => { [-4, 4].forEach(dt => {
-    const o = oc.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = dt;
-    const g = oc.createGain(), v = (m < 50 ? 0.05 : 0.032) * (j > 3 ? 0.7 : 1);
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + 2.6); g.gain.setValueAtTime(v, t0 + 7.2); g.gain.linearRampToValueAtTime(0, t0 + 10.4);
-    o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 10.6); }); }); });
-  // 위 음형: 같은 짧은 음형을 2초마다 그대로 되풀이 (종소리처럼 맑고 여운이 긴 단음)
-  const MOT = [[0, 76], [0.5, 81], [1.0, 83]];
-  for (let b = 0; b < MUS_LEN / 2; b++) MOT.forEach(([dt, m0]) => {
-    const t = b * 2 + dt, m = b >= 4 && m0 === 83 ? 84 : m0;      // 두 번째 화음에서는 맨 위 음만 반음 올려 화음에 맞춘다
-    [[1, 0.06], [2.0, 0.012], [3.0, 0.005]].forEach(([mul, v]) => {
-      const o = oc.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m) * mul;
-      const g = oc.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.setTargetAtTime(0, t + 0.012, mul === 1 ? 0.9 : 0.35);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 5); });
-  });
+  const bus = oc.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 1600; bus.Q.value = 0.3; bus.connect(dry); bus.connect(rv);
+  // 음의 변화가 없는 신스: 한 화음을 처음부터 끝까지 같은 음으로 길게 이어 간다.
+  // 주파수를 1/8Hz 단위로 맞춰 8초마다 파형이 정확히 제자리로 돌아오게 한다 (반복 이음매 없음). 겹친 소리는 아주 약하게만 어긋나게 해 음량이 출렁이지 않는다
+  const q = f => Math.round(f * MUS_LEN) / MUS_LEN, VO = [[45, 0.05, 1], [52, 0.04, 2], [57, 0.034, 3], [59, 0.022, 1], [64, 0.024, 2]];
+  VO.forEach(([m, v, b]) => [[0, 'triangle', 1], [b / MUS_LEN, 'triangle', 0.3], [0, 'sine', 0.8]].forEach(([df, ty, k]) => {
+    const o = oc.createOscillator(); o.type = ty; o.frequency.value = q(hz(m)) + df;
+    const g = oc.createGain(); g.gain.value = v * k; o.connect(g); g.connect(bus); o.start(0);
+  }));
   oc.startRendering().then(rb => {
-    const n = SR * MUS_LEN, out = AC.createBuffer(2, n, SR);
+    const n = SR * MUS_LEN, o0 = SR * PRE, out = AC.createBuffer(2, n, SR);
     let sq = 0;
-    for (let c = 0; c < 2; c++) { const s0 = rb.getChannelData(c), d = out.getChannelData(c); for (let i = 0; i < n; i++) d[i] = s0[i]; for (let i = n; i < s0.length; i++) d[i - n] += s0[i]; for (let i = 0; i < n; i++) sq += d[i] * d[i]; }      // 끝에 남은 여운을 앞쪽에 겹쳐 넣어 반복 이음매를 없앤다
+    for (let c = 0; c < 2; c++) { const s0 = rb.getChannelData(c), d = out.getChannelData(c); for (let i = 0; i < n; i++) { d[i] = s0[o0 + i]; sq += d[i] * d[i]; } }
     const k = 0.045 / Math.sqrt(sq / (2 * n)); for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < n; i++) d[i] *= k; }
     musBuf = out; musMaking = false; musSync();
   }).catch(() => { musMaking = false; });
