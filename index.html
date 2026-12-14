@@ -735,7 +735,7 @@ function snowTop(mat) {      // 초록 가지의 윗면(위를 향한 면)에 �
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSN;varying float vRad;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float zz=0.09*sin(vWP.x*11.0+vWP.z*3.0)*sin(vWP.z*10.0-vWP.x*4.0)+0.05*sin(vWP.y*23.0);
-        float ny=normalize(vSN).y;float sn=smoothstep(0.6,0.68,ny+zz+0.42*smoothstep(0.45,1.0,vRad)*step(0.05,ny));      // 가지 바깥 끝은 조금 기울어진 윗면에도 눈이 얹힌다
+        float ny=normalize(vSN).y;float sn=smoothstep(0.4,0.48,ny+zz+0.55*smoothstep(0.35,1.0,vRad)*step(0.0,ny));      // 가지 바깥 끝은 조금 기울어진 윗면에도 눈이 얹힌다
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.97,0.97,1.0),sn);`);
   };
 }
@@ -1315,6 +1315,16 @@ fetch('./models.json').then(r => r.json()).then(m => Promise.all(['props', 'walk
     },
     goLake(dz = 4) { const k0 = Math.floor(-pos.z / SK); let st = null; for (let k = k0; k < k0 + 6 && !st; k++) { const t = streamOf(k); if (t && t.cz < pos.z - 8) st = t; } if (!st) return null; let n = 0; while (pos.z > st.cz + dz && n++ < 30 * 200) { advance(1 / 30, false); world(1 / 30, false); } world(0, true); renderer.render(scene, camera); return [+(st.cx - pos.x).toFixed(1), +(st.cz - pos.z).toFixed(1), +st.r.toFixed(2), st.side]; },
     hideTrees(v) { kinds.tree.forEach(p => p.forEach(im => { im.visible = !v; })); renderer.render(scene, camera); return kinds.tree.map(p => +p.R.toFixed(2)); },
+    kindOnly(i) { kinds.tree.forEach((p, k) => p.forEach(im => { im.visible = i < 0 || k === i; })); renderer.render(scene, camera); return kinds.tree.map(p => [p.length, p.map(im => '#' + im.material.color.getHexString()), +p.R.toFixed(2), p.flipped]); },
+    treeGreen() {      // 나무만 남기고 그려 초록 비율을 잰다 (시험용)
+      const keep = [ground.visible, sky.visible, scene.fog, scene.background.clone(), walker.visible, fl.p.visible, flSh.p.visible, water.visible], rv = kinds.rock.map(p => p[0].visible);
+      ground.visible = sky.visible = walker.visible = fl.p.visible = flSh.p.visible = water.visible = false; scene.fog = null; scene.background.set('#ff00ff'); kinds.rock.forEach(p => p.forEach(im => { im.visible = false; }));
+      renderer.render(scene, camera); const url = renderer.domElement.toDataURL();
+      [ground.visible, sky.visible, scene.fog] = keep; scene.background.copy(keep[3]); [walker.visible, fl.p.visible, flSh.p.visible, water.visible] = keep.slice(4); kinds.rock.forEach((p, i) => p.forEach(im => { im.visible = rv[i]; }));
+      return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let g = 0, t = 0;
+        for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2]; if (r > 200 && b > 200 && gg < 80) continue; t++; if (gg - r > 10 && gg >= b - 6) g++; }
+        renderer.render(scene, camera); res({ green: +(100 * g / Math.max(t, 1)).toFixed(1), treePx: t, url: url.length }); }; im.src = url; });
+    },
     stream() { const k0 = Math.floor(-pos.z / SK), o = []; for (let k = k0; k < k0 + 8; k++) { const st = streamOf(k); if (st) o.push([k, +st.cx.toFixed(1), +st.cz.toFixed(1), +st.r.toFixed(2), +(st.cx - pathX(st.cz)).toFixed(1)]); } return o; },
     quotes(list) { saved = list; renderSaved(); openSaved(true); gate.classList.remove('on'); hud.hidden = false; qbtn.hidden = false; document.getElementById('uibtn').hidden = false; return qlist.children.length; },
     setT(n) { setTarget(n, true); applyLook(1); },
