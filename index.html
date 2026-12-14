@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WalkSound V0.18 — 눈길 걷기 장면</title>
-<meta name="claude:search" content="눈 덮인 숲길을 걷는 캐릭터를 위에서 내려다보는 3D 힐링 장면 시험판 V0.18입니다. 뒤에서 따라가는 후방뷰와 시간대별 하늘이 들어 있습니다. 선택한 명언을 모아 보는 명언 모음이 들어 있습니다. 사슴, 너구리, 토끼, 올빼미, 독수리가 가끔 나타나고 시냇물, 눈 반짝임, 실제 녹음된 눈 밟는 소리가 들어 있습니다.">
+<title>WalkSound V0.19 — 눈길 걷기 장면</title>
+<meta name="claude:search" content="눈 덮인 숲길을 걷는 캐릭터를 위에서 내려다보는 3D 힐링 장면 시험판 V0.19입니다. 뒤에서 따라가는 후방뷰와 시간대별 하늘이 들어 있습니다. 선택한 명언을 모아 보는 명언 모음이 들어 있습니다. 사슴, 너구리, 토끼, 올빼미, 독수리가 가끔 나타나고 시냇물, 눈 반짝임, 실제 녹음된 눈 밟는 소리가 들어 있습니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inknut+Antiqua:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -105,7 +105,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div class="bk bk1"></div><div class="bk bk2"></div><div class="bk bk3"></div><div class="bkA"></div><div class="bkA bkA2"></div>
 <div class="glow" id="glow"></div>
 <div class="vig"></div>
-<div class="ver">WalkSound V0.18</div>
+<div class="ver">WalkSound V0.19</div>
 <button class="quote" id="quote" hidden aria-label="명언 복사"><span class="q" id="qText"></span><span class="a" id="qName"></span></button>
 <div class="hud" id="hud" hidden>
   <div class="seg pop" id="timePop" role="group" aria-label="시간대" hidden>
@@ -511,7 +511,7 @@ const mtU = [0, 1, 2].map(() => ({ uCol: { value: new THREE.Color() }, uHaze: { 
 });
 
 /* ---------- 걷기 ---------- */
-const CH = 1.36, WS = CH / 1.5, CYCLE = 0.72 * WS, PERIOD = 1.32, SPEED = CYCLE / PERIOD;
+const CH = 1.36, WS = CH / 1.5, CYCLE = 0.8375 * WS, PERIOD = 1.535, SPEED = CYCLE / PERIOD;      // 실제 사람의 걷기 녹화(CMU 07_04)를 옮긴 동작: 한 주기 보폭과 시간
 let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
@@ -534,14 +534,14 @@ function advance(dt, quiet) {
   const o = pose(), rx = -o.dz, rz = o.dx;
   const n = Math.floor(s / CYCLE * 2);                       // 발이 눈에 닿는 순간 (오른발, 왼발 번갈아)
   while (stepN < n) {
-    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.29 * WS, w = 0.09 * WS * side;
+    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.365 * WS, w = 0.12 * WS * side;
     const x = pos.x + o.dx * f + rx * w, z = pos.z + o.dz * f + rz * w;
     stamp(x, z, o.ry - side * 0.07, uTime.value);
     if (!quiet) { kick(x, terrainY(x, z), z, 4, o.dx, o.dz, 0.4, 0.8, 0.5); if (onStep) onStep(side); }
   }
-  const m = Math.floor(s / CYCLE * 2 - 0.2);                 // 뒷발이 눈에서 빠져나오는 순간
+  const m = Math.floor(s / CYCLE * 2 - 0.4);                 // 뒷발이 눈에서 빠져나오는 순간
   while (liftN < m) {
-    liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.16 * WS, w = 0.09 * WS * side;
+    liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.15 * WS, w = 0.12 * WS * side;
     if (!quiet) kick(pos.x + o.dx * f + rx * w, pos.y + 0.05, pos.z + o.dz * f + rz * w, 2, -o.dx * 0.6, -o.dz * 0.6, 0.3, 0.8, 0.5);
   }
 }
@@ -1012,6 +1012,7 @@ fetch('./models.json').then(r => r.json()).then(m => Promise.all(['props', 'walk
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   window.__walk = {
+    feet() { const r = {}; ['foot.L', 'foot.R'].forEach(n => { const b = walker.getObjectByName(n.replace('.', '')) || walker.getObjectByName(n); if (b) { const v = new THREE.Vector3(); b.getWorldPosition(v); r[n] = [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; } }); r.s = +(s / CYCLE % 1).toFixed(3); return r; },
     orbit(deg, tdeg = 0) { orb = deg * Math.PI / 180; tlt = clamp(tdeg * Math.PI / 180, TMIN, TMAX); return [orb, tlt]; },
     drag(px, py = 0) { const f = (t, x, y) => canvas.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, bubbles: true })); f('pointerdown', 400, 400); f('pointermove', 400 + px, 400 + py); f('pointerup', 400 + px, 400 + py); return [orb, tlt]; },
     bird(n) { const b = n === 'eagle' ? eagle : owl; if (!b.g) return null; const v = b.g.position.clone(), rel = [+(v.x - pos.x).toFixed(1), +(v.y - pos.y).toFixed(1), +(v.z - pos.z).toFixed(1)]; v.project(camera); return { vis: b.g.visible, st: b.st || b.on, rel, scr: [+((v.x + 1) * 50).toFixed(1), +((1 - v.y) * 50).toFixed(1)] }; },
