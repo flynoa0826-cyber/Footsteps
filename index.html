@@ -470,12 +470,13 @@ function applyLook(k) {
 }
 
 /* ---------- 하늘(시간대별 색, 해와 달, 구름, 별)과 먼 산 ---------- */
-const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uCloudCol: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uStar: { value: 0 }, uCloud: { value: 1 }, uMoon: { value: 0 }, uAur: { value: 0 }, uDawn: { value: 0 }, uDance: { value: 0 }, uAT: { value: 0 }, uMW: { value: new THREE.Vector3(0.58, -0.775, -0.245) }, uAurR: { value: new THREE.Vector3(0, 0, 0) }, uT: uTime };
+const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uCloudCol: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uStar: { value: 0 }, uCloud: { value: 1 }, uMoon: { value: 0 }, uAur: { value: 0 }, uDawn: { value: 0 }, uDance: { value: 0 }, uAT: { value: 0 }, uPurp: { value: 0.8 }, uMW: { value: new THREE.Vector3(0.58, -0.775, -0.245) }, uAurR: { value: new THREE.Vector3(0, 0, 0) }, uT: uTime };
 const aur = { on: false, v: 0, t: 12 + Math.random() * 25 }; let aSpd = 1;
-function aurPlace() { if (aur.v > 0.05) return; skyU.uAurR.value.set(rad(-35 + Math.random() * 70), (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.5); }      // 하늘 높은 곳의 무작위 위치
+function aurPlace() { if (aur.v > 0.05) return; const pf = Math.random() * 0.2; skyU.uPurp.value = pf > 0.1 ? 0.792 + (pf - 0.1) / 0.1 * (0.703 - 0.792) : pf > 0.05 ? 0.853 + (pf - 0.05) / 0.05 * (0.792 - 0.853) : 1.04 + pf / 0.05 * (0.853 - 1.04);      // 보라색 양: 나타날 때마다 0~20% 사이 무작위
+  skyU.uAurR.value.set(rad(-35 + Math.random() * 70), (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.5); }      // 하늘 높은 곳의 무작위 위치
 const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader: `uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uCloudCol;uniform vec3 uCloudSh;uniform float uStar;uniform float uCloud;uniform float uMoon;uniform float uAur;uniform float uDawn;uniform float uDance;uniform vec3 uAurR;uniform float uAT;uniform vec3 uMW;uniform float uT;varying vec3 vD;
+  fragmentShader: `uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uCloudCol;uniform vec3 uCloudSh;uniform float uStar;uniform float uCloud;uniform float uMoon;uniform float uAur;uniform float uDawn;uniform float uDance;uniform vec3 uAurR;uniform float uAT;uniform vec3 uMW;uniform float uPurp;uniform float uT;varying vec3 vD;
     float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float h31(vec3 p){p=fract(p*vec3(443.897,441.423,437.195));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
@@ -486,7 +487,8 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.Shad
     vec3 ahit(float ts,vec2 dn,float tn,float seed,float amp){float fh=(ts*tn/0.004-250.0)/190.0;if(fh<0.0||fh>1.0)return vec3(0.0);float cx=dn.x*ts;
       float r=(0.28+0.72*vn(vec2(cx*44.0+uAT*0.12,seed)))*(0.2+0.8*vn(vec2(cx*2.2-uAT*0.02,seed+4.0)));
       float prof=pow(1.0-fh,1.25)*smoothstep(0.0,0.22,fh);
-      return mix(vec3(0.1,1.0,0.4),vec3(0.62,0.22,0.95),smoothstep(0.25-0.1*step(10.0,seed),0.45-0.1*step(10.0,seed),fh)*0.95)*prof*r*amp*smoothstep(3.2,2.0,ts)*smoothstep(0.3,0.9,ts);}
+      float pn=vn(vec2(cx*2.6+seed*3.1,uAT*0.02+seed*1.7));float pm=smoothstep(uPurp-0.06,uPurp+0.06,pn);
+      return mix(vec3(0.1,1.0,0.4),vec3(0.62,0.22,0.95),pm*0.95)*prof*r*amp*smoothstep(3.2,2.0,ts)*smoothstep(0.3,0.9,ts);}
     void main(){vec3 d=normalize(vD);float h=max(d.y,0.0);
       vec3 c=mix(uHor,uZen,pow(smoothstep(0.0,0.6,h),0.75));
       float sd=dot(d,normalize(uSun));
@@ -1143,6 +1145,7 @@ fetch('./models.json').then(r => r.json()).then(m => Promise.all(['props', 'walk
     drag(px, py = 0) { const f = (t, x, y) => canvas.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, bubbles: true })); f('pointerdown', 400, 400); f('pointermove', 400 + px, 400 + py); f('pointerup', 400 + px, 400 + py); return [orb, tlt]; },
     bird(n) { const b = n === 'eagle' ? eagle : owl; if (!b.g) return null; const v = b.g.position.clone(), rel = [+(v.x - pos.x).toFixed(1), +(v.y - pos.y).toFixed(1), +(v.z - pos.z).toFixed(1)]; v.project(camera); return { vis: b.g.visible, st: b.st || b.on, rel, scr: [+((v.x + 1) * 50).toFixed(1), +((1 - v.y) * 50).toFixed(1)] }; },
     pause() { paused = true; },
+    purp(v) { skyU.uPurp.value = v; skyU.uAT.value += 37; },
     aurT() { return [skyU.uAT.value, aSpd]; },
     star(ra, de) { const v = new THREE.Vector3(...starPts.userData.dir(ra, de)).multiplyScalar(285).add(camera.position).project(camera); return [+((v.x + 1) * 50).toFixed(1), +((1 - v.y) * 50).toFixed(1), v.z < 1]; },
     shoot(n, sec = 0.4) { shoot(n); SH.forEach(o => { if (o.m.visible) o.t = Math.max(o.t, 0); }); shootTick(sec); renderer.render(scene, camera); return SH.filter(o => o.m.visible).length; },
