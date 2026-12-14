@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WalkSound V0.19 — 눈길 걷기 장면</title>
-<meta name="claude:search" content="눈 덮인 숲길을 걷는 캐릭터를 위에서 내려다보는 3D 힐링 장면 시험판 V0.19입니다. 뒤에서 따라가는 후방뷰와 시간대별 하늘이 들어 있습니다. 선택한 명언을 모아 보는 명언 모음이 들어 있습니다. 사슴, 너구리, 토끼, 올빼미, 독수리가 가끔 나타나고 시냇물, 눈 반짝임, 실제 녹음된 눈 밟는 소리가 들어 있습니다.">
+<meta name="claude:search" content="눈 덮인 숲길을 걷는 캐릭터를 위에서 내려다보는 3D 힐링 장면 시험판 V0.19입니다. 뒤에서 따라가며 좌우로 돌려 볼 수 있는 3인칭 후방 시점과 시간대별 하늘이 들어 있습니다. 선택한 명언을 모아 보는 명언 모음이 들어 있습니다. 사슴, 너구리, 토끼, 올빼미, 독수리가 가끔 나타나고 시냇물, 눈 반짝임, 실제 녹음된 눈 밟는 소리가 들어 있습니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inknut+Antiqua:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -98,6 +98,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:16px;color:var(--ink)}
 @media (max-width:560px){.seg button{padding:0 11px;height:34px}.tog{height:44px;padding:0 14px}.gate h1{font-size:30px}.gate .acts button{height:48px;font-size:15px;padding:0 22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fps{position:fixed;right:16px;top:16px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
+body.noui .fps{display:none}
+.hud,.ver,.fps,.qbtn,.qpanel{transition:opacity .8s}
+body.idle .hud,body.idle .ver,body.idle .fps,body.idle .qbtn,body.idle .qpanel{opacity:0;pointer-events:none}
+@media (max-width:560px){#uibtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px)}#qbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 112px)}.qpanel{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}
 </style>
 </head>
 <body>
@@ -106,6 +111,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div class="glow" id="glow"></div>
 <div class="vig"></div>
 <div class="ver">WalkSound V0.19</div>
+<div class="fps" id="fps" aria-hidden="true">— FPS</div>
 <button class="quote" id="quote" hidden aria-label="명언 복사"><span class="q" id="qText"></span><span class="a" id="qName"></span></button>
 <div class="hud" id="hud" hidden>
   <div class="seg pop" id="timePop" role="group" aria-label="시간대" hidden>
@@ -115,7 +121,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <button data-t="evening" aria-pressed="false">저녁</button>
     <button data-t="night" aria-pressed="false">심야</button>
   </div>
-  <div class="seg pop" id="viewPop" role="group" aria-label="시점" hidden><button data-view="bird" aria-pressed="true">버드아이뷰</button><button data-view="rear" aria-pressed="false">후방뷰</button><button data-view="free" aria-pressed="false">자유뷰</button></div>
+  <div class="seg pop" id="viewPop" role="group" aria-label="시점" hidden><button data-view="bird" aria-pressed="true">버드아이뷰</button><button data-view="rear" aria-pressed="false">3인칭 후방</button></div>
   <div class="seg pop volpop" id="spdPop" role="group" aria-label="걸음 속도" hidden><button data-s="1" aria-pressed="false">1</button><button data-s="2" aria-pressed="true">2</button><button data-s="3" aria-pressed="false">3</button></div>
   <div class="seg pop volpop" id="volPop" role="group" aria-label="소리 크기" hidden><button data-v="0" aria-pressed="true">0</button><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button></div>
   <div class="bars">
@@ -780,8 +786,8 @@ function setAur(on) {
   if (on) { prevT = tName; prevView = view; prevSnow = snowOn; snowTouched = false; setSnow(0); setTarget('night'); setView('rear'); aur.on = true; aur.t = 1e9; } else { setTarget(prevT); setView(prevView); aur.t = 25; if (!snowTouched) setSnow(prevSnow); }
 }
 let view = 'bird', vB = 0, camY = 0, vpH = 1; const RD = 3.3, RH = 1.42, rP = new THREE.Vector3(), rL = new THREE.Vector3(), bP = new THREE.Vector3(), bL = new THREE.Vector3(); let rInit = false;
-let orb = 0, orbS = 0, tlt = 0, tltS = 0; const TMIN = -0.22, TMAX = 1.2; const oP = new THREE.Vector2(), oL = new THREE.Vector2();      // 자유뷰: 인물 둘레 원형 레일 위 카메라 각도
-function setView(v, instant) { if (v === 'free' && view !== 'free') orb = orbS; if (v !== 'free') { orb = 0; tlt = 0; } orbS = Math.atan2(Math.sin(orbS), Math.cos(orbS)); view = v; document.body.classList.toggle('free', v === 'free'); if (instant) { vB = v === 'bird' ? 0 : 1; rInit = false; } document.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }
+let orb = 0, orbS = 0, tlt = 0, tltS = 0; const TMIN = -0.12, TMAX = 40 * Math.PI / 180, OMAX = 60 * Math.PI / 180; const oP = new THREE.Vector2(), oL = new THREE.Vector2();      // 3인칭 후방: 인물 둘레 원형 레일 위 카메라 각도 (좌우 60°, 위 40°까지)
+function setView(v, instant) { if (v === 'free') v = 'rear'; if (v !== view || v !== 'rear') { orb = 0; tlt = 0; } orbS = Math.atan2(Math.sin(orbS), Math.cos(orbS)); view = v; document.body.classList.toggle('free', v === 'rear'); if (instant) { vB = v === 'bird' ? 0 : 1; rInit = false; } document.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }
 function world(dt, snap) {
   const k = snap ? 1 : 1 - Math.exp(-dt * 2.0);
   camX += (pos.x - camX) * k; camZ += (pos.z + TB - camZ) * k; camY += (pos.y - camY) * k;
@@ -799,7 +805,7 @@ function world(dt, snap) {
   const lx0 = pos.x + oL.x * oc + oL.y * os, lz0 = pos.z - oL.x * os + oL.y * oc, ly0 = pos.y * 0.6 + terrainY(lx0, lz0) * 0.4 + 0.98, K = (D0 + 7) / D0;
   const lx = lx0 + (px + (pos.x - px) * K - lx0) * sw, lz = lz0 + (pz + (pos.z - pz) * K - lz0) * sw;
   rL.x = lx; rL.z = lz; rL.y += (ly0 + (rP.y + (WY - rP.y) * K - ly0) * sw - rL.y) * kr;
-  uCut.value = view === 'free' || Math.abs(orbS) > 0.05 ? e * (1 - aK) : 0; uWk.value.set(pos.x, pos.y + 0.8, pos.z);
+  uCut.value = Math.abs(orbS) > 0.05 || tltS > 0.05 ? e * (1 - aK) : 0; uWk.value.set(pos.x, pos.y + 0.8, pos.z);
   camera.position.lerpVectors(bP, rP, e); vT.lerpVectors(bL, rL, e); camera.lookAt(vT);
   aK += ((aurMode ? 1 : 0) - aK) * (snap ? 1 : 1 - Math.exp(-dt * 1.6)); const ea = aK * aK * (3 - 2 * aK);
   if (ea > 0.001) {      // 오로라 보기: 어깨 뒤에서 머리 너머로 하늘을 올려다본다
@@ -813,7 +819,7 @@ function world(dt, snap) {
   sky.position.copy(camera.position); mts.forEach(m => m.position.set(camera.position.x, camY, camera.position.z)); skyU.uCloud.value = snowCur;
   aur.t -= dt; if (aur.t <= 0) { aur.on = !aur.on && cur.star > 0.6; aur.t = aur.on ? 35 + Math.random() * 40 : 30 + Math.random() * 70; }      // 저녁과 심야에 가끔 오로라
   aur.v += ((aur.on && cur.star > 0.6 ? 1 : 0) - aur.v) * (snap ? 1 : 1 - Math.exp(-dt * 0.45)); skyU.uAur.value = aur.v;
-  const fr = view === 'free', cx = Math.round(camX / GS) * GS, cz = Math.round((fr ? pos.z : camZ - 10) / GS) * GS;
+  const fr = view === 'rear' && Math.abs(orbS) > 0.35, cx = Math.round(camX / GS) * GS, cz = Math.round((fr ? pos.z : camZ - 10) / GS) * GS;
   if (cx !== gCx || cz !== gCz) { gCx = cx; gCz = cz; updateGround(cx, cz); }
   const fz = fr ? pos.z + 11 : camZ, ci = Math.floor(camX / CS), cj = Math.floor(fz / CS) + (fr ? 1e4 : 0);
   if (ci !== fCi || cj !== fCj) { fCi = ci; fCj = cj; updateForest(camX, fz); }
@@ -931,7 +937,7 @@ function quoteTick(dt) {
   if (gate.classList.contains('on')) return;
   qT += dt;
   if (qState === 'idle' && qT > qNext) { qI = (qI + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length; qText.textContent = ''; qName.textContent = QUOTES[qI][1]; qEl.hidden = false; qEl.className = 'quote show'; qState = 'type'; qT = 0; }
-  else if (qState === 'type') { const n = Math.min(QUOTES[qI][0].length, Math.floor(qT / 0.05)); if (qText.textContent.length !== n) qText.textContent = QUOTES[qI][0].slice(0, n); if (n === QUOTES[qI][0].length) { qEl.classList.add('named'); qState = 'hold'; qT = 0; qHold = 7 + Math.random() * 2; } }
+  else if (qState === 'type') { const n = Math.min(QUOTES[qI][0].length, Math.floor(qT / 0.0625)); if (qText.textContent.length !== n) qText.textContent = QUOTES[qI][0].slice(0, n); if (n === QUOTES[qI][0].length) { qEl.classList.add('named'); qState = 'hold'; qT = 0; qHold = 7 + Math.random() * 2; } }
   else if (qState === 'hold' && qT > qHold) { wrapWords(qText, QUOTES[qI][0], 0, 3.0); wrapWords(qName, QUOTES[qI][1], 0, 3.0); qEl.classList.add('slow'); requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter'))); qState = 'out'; qT = 0; }
   else if (qState === 'gold' && qT > 3.4) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 45 + Math.random() * 30; }
   else if (qState === 'out' && qT > 4.8) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 45 + Math.random() * 30; }
@@ -974,9 +980,9 @@ uibtn.addEventListener('click', () => { const off = document.body.classList.togg
 document.querySelectorAll('.seg button[data-t]').forEach(b => b.addEventListener('click', () => { setAur(false); setTarget(b.dataset.t); }));
 document.getElementById('aurBtn').addEventListener('click', () => setAur(!aurMode));
 document.querySelectorAll('button[data-view]').forEach(b => b.addEventListener('click', () => { setAur(false); setView(b.dataset.view); }));
-let drag = null;      // 자유뷰: 끌어서 인물 둘레를 돈다 (확대·축소는 없음)
-canvas.addEventListener('pointerdown', e => { if (view !== 'free' || aurMode) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} document.body.classList.add('dragging'); });
-canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; orb -= (e.clientX - drag.x) * 5.2 / Math.max(innerWidth, 360); tlt = clamp(tlt + (e.clientY - drag.y) * 2.6 / Math.max(innerHeight, 360), TMIN, TMAX); drag.x = e.clientX; drag.y = e.clientY; });
+let drag = null;      // 3인칭 후방: 끌어서 인물 둘레를 돈다 (확대·축소는 없음)
+canvas.addEventListener('pointerdown', e => { if (view !== 'rear' || aurMode) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} document.body.classList.add('dragging'); });
+canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; orb = clamp(orb - (e.clientX - drag.x) * 3.2 / Math.max(innerWidth, 360), -OMAX, OMAX); tlt = clamp(tlt + (e.clientY - drag.y) * 2.6 / Math.max(innerHeight, 360), TMIN, TMAX); drag.x = e.clientX; drag.y = e.clientY; });
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; document.body.classList.remove('dragging'); };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 const snowBtn = document.getElementById('snowBtn');
@@ -990,12 +996,21 @@ function enter(withSound) { gate.classList.remove('on'); hud.hidden = false; qbt
 document.getElementById('goOn').addEventListener('click', () => enter(true));
 document.getElementById('goOff').addEventListener('click', () => enter(false));
 
+
+/* ---------- FPS 표시와 10초 무입력 시 메뉴 숨김 (PC) ---------- */
+const fpsEl = document.getElementById('fps'); let fpsN = 0, fpsT = 0;
+function fpsTick(now) { fpsN++; if (!fpsT) fpsT = now; if (now - fpsT >= 1000) { fpsEl.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' FPS'; fpsN = 0; fpsT = now; } }
+const isPC = matchMedia('(hover:hover) and (pointer:fine)').matches; let idleAt = performance.now();
+function wake() { idleAt = performance.now(); if (document.body.classList.contains('idle')) document.body.classList.remove('idle'); }
+['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+function idleTick(now) { if (!isPC || document.body.classList.contains('idle')) return; const open = !qpanel.hidden || [...document.querySelectorAll('.pop')].some(p => !p.hidden); if (open) { idleAt = now; return; } if (now - idleAt > 10000 && !hud.hidden) document.body.classList.add('idle'); }
+
 /* ---------- 모델 불러오기와 시작 ---------- */
 let paused = false, last = 0;
 function frame(now) {
   if (paused) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  applyLook(1 - Math.exp(-dt * 2.2)); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt); birdTick(dt);
+  applyLook(1 - Math.exp(-dt * 2.2)); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt); birdTick(dt); fpsTick(now); idleTick(now);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 const loader = new GLTFLoader();
@@ -1017,10 +1032,11 @@ fetch('./models.json').then(r => r.json()).then(m => Promise.all(['props', 'walk
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   window.__walk = {
     feet() { const r = {}; ['foot.L', 'foot.R'].forEach(n => { const b = walker.getObjectByName(n.replace('.', '')) || walker.getObjectByName(n); if (b) { const v = new THREE.Vector3(); b.getWorldPosition(v); r[n] = [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; } }); r.s = +(s / CYCLE % 1).toFixed(3); return r; },
-    orbit(deg, tdeg = 0) { orb = deg * Math.PI / 180; tlt = clamp(tdeg * Math.PI / 180, TMIN, TMAX); return [orb, tlt]; },
+    orbit(deg, tdeg = 0) { orb = clamp(deg * Math.PI / 180, -OMAX, OMAX); tlt = clamp(tdeg * Math.PI / 180, TMIN, TMAX); return [orb, tlt]; },
     drag(px, py = 0) { const f = (t, x, y) => canvas.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, bubbles: true })); f('pointerdown', 400, 400); f('pointermove', 400 + px, 400 + py); f('pointerup', 400 + px, 400 + py); return [orb, tlt]; },
     bird(n) { const b = n === 'eagle' ? eagle : owl; if (!b.g) return null; const v = b.g.position.clone(), rel = [+(v.x - pos.x).toFixed(1), +(v.y - pos.y).toFixed(1), +(v.z - pos.z).toFixed(1)]; v.project(camera); return { vis: b.g.visible, st: b.st || b.on, rel, scr: [+((v.x + 1) * 50).toFixed(1), +((1 - v.y) * 50).toFixed(1)] }; },
     pause() { paused = true; },
+    tick(now) { fpsTick(now); idleTick(now); return [fpsEl.textContent, document.body.classList.contains('idle'), isPC]; },
     shot(name, seconds = 0, snow = 1, ui = 1) {
       if (name) setTarget(name, true);
       snowOn = snow; applyLook(1);
