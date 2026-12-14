@@ -511,7 +511,7 @@ const mtU = [0, 1, 2].map(() => ({ uCol: { value: new THREE.Color() }, uHaze: { 
 });
 
 /* ---------- 걷기 ---------- */
-const CH = 1.36, WS = CH / 1.5, CYCLE = 0.705 * WS, PERIOD = 1.305, SPEED = CYCLE / PERIOD, HALF = 0.539;      // 다리는 차분한 어른 걸음(CMU 37_01), 상체·팔은 여성 걸음(CMU 26_01)을 옮긴 동작: 한 주기 보폭과 시간
+const CH = 1.36, WS = CH / 1.5, CYCLE = 0.731 * WS, PERIOD = 1.353, SPEED = CYCLE / PERIOD, HALF = 0.525;      // 다리는 차분한 어른 걸음(CMU 37_01), 상체·팔은 여성 걸음(CMU 26_01)을 옮긴 동작: 한 주기 보폭과 시간
 let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
