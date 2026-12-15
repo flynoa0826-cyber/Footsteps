@@ -701,7 +701,7 @@ function shootTick(dt) {
 }
 
 /* ---------- 걷기 ---------- */
-const CH = 1.36, WS = CH / 1.5, CYCLE = 0.726 * WS, PERIOD = 1.344, SPEED = CYCLE / PERIOD, HALF = 0.526;      // 다리는 차분한 어른 걸음(CMU 37_01), 상체·팔은 여성 걸음(CMU 26_01)을 옮긴 동작: 한 주기 보폭과 시간
+const CH = 1.36, WS = CH / 1.5, CYCLE = 0.96 * WS, PERIOD = 1.55, SPEED = CYCLE / PERIOD, HALF = 0.5;      // 품위 있는 걸음(V0.21): 큰 보폭, 뒤꿈치 착지·앞꿈치로 밀기, 발끝 11자, 팔 앞 38°·뒤 15°: 한 주기 보폭과 시간
 let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
@@ -727,12 +727,12 @@ function advance(dt, quiet) {
   const o = pose(), rx = -o.dz, rz = o.dx;
   const n = Math.floor(stepPhase(s) * 2);                       // 발이 눈에 닿는 순간 (오른발, 왼발 번갈아)
   while (stepN < n) {
-    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.305 * WS, w = 0.075 * WS * side;
+    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.354 * WS, w = 0.075 * WS * side;
     const x = pos.x + o.dx * f + rx * w, z = pos.z + o.dz * f + rz * w;
     stamp(x, z, o.ry - side * 0.07, uTime.value);
     if (!quiet) { kick(x, terrainY(x, z), z, 4, o.dx, o.dz, 0.4, 0.8, 0.5); if (onStep) onStep(side); }
   }
-  const m = Math.floor(stepPhase(s) * 2 - 0.42);                 // 뒷발이 눈에서 빠져나오는 순간
+  const m = Math.floor(stepPhase(s) * 2 - 0.24);                 // 뒷발이 눈에서 빠져나오는 순간
   while (liftN < m) {
     liftN++; const side = liftN % 2 === 0 ? -1 : 1, f = -0.14 * WS, w = 0.075 * WS * side;
     if (!quiet) kick(pos.x + o.dx * f + rx * w, pos.y + 0.05, pos.z + o.dz * f + rz * w, 2, -o.dx * 0.6, -o.dz * 0.6, 0.3, 0.8, 0.5);
@@ -1033,8 +1033,8 @@ function world(dt, snap) {
   const fov = (fB + (52 - fB) * e) * (1 - ea) + 40 * ea; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   uPx.value = vpH / (2 * Math.tan(rad(fov / 2)));
   scene.fog.near = camD * 1.05 + (13 - camD * 1.05) * e; scene.fog.far = camD + 90 + (50 - camD - 90) * e;
-  // 먼 산은 카메라를 따라가고, 버드아이뷰에서는 가까운 큰 판처럼 보이므로 숨긴다
-  sky.position.copy(camera.position); mtG.position.set(camera.position.x, 0, camera.position.z); mtG.visible = vB > 0.35; starPts.position.copy(camera.position); aurG.position.copy(camera.position); aurU.uA.value = aur.v; aurU.uAT.value = skyU.uAT.value; aurU.uDance.value = skyU.uDance.value; aurU.uFr.value = skyU.uFr.value; aurG.visible = aur.v > 0.003; mts.forEach(m => m.position.set(camera.position.x, camY, camera.position.z)); skyU.uCloud.value = snowCur;
+  // 먼 산은 카메라를 따라가고 높이는 인물이 선 땅 높이에 맞춘다 (길이 오르내려도 지평선에 걸리게). 버드아이뷰에서는 가까운 큰 판처럼 보이므로 숨긴다
+  sky.position.copy(camera.position); mtG.position.set(camera.position.x, pos.y, camera.position.z); mtG.visible = vB > 0.35; starPts.position.copy(camera.position); aurG.position.copy(camera.position); aurU.uA.value = aur.v; aurU.uAT.value = skyU.uAT.value; aurU.uDance.value = skyU.uDance.value; aurU.uFr.value = skyU.uFr.value; aurG.visible = aur.v > 0.003; skyU.uCloud.value = snowCur;
   aur.t -= dt; if (aur.t <= 0) { aur.on = !aur.on && cur.star > 0.6; if (aur.on) aurPlace(); aur.t = aur.on ? 35 + Math.random() * 40 : 30 + Math.random() * 70; }      // 저녁과 심야에 가끔 오로라
   aur.v += ((aur.on && cur.star > 0.6 ? 1 : 0) - aur.v) * (snap ? 1 : 1 - Math.exp(-dt * 0.45)); skyU.uAur.value = aur.v; skyU.uDance.value = clamp(4 * aur.v * (1 - aur.v), 0, 1);
   { const tt = uTime.value, m = 1 + 0.5 * Math.sin(tt * 0.043) + 0.3 * Math.sin(tt * 0.017 + 1); aSpd += (clamp(m * (1 + 0.8 * skyU.uDance.value), 0.4, 2.5) - aSpd) * (1 - Math.exp(-dt * 0.5)); skyU.uAT.value += dt * aSpd; }      // 오로라 움직임 속도: 갑자기 건너뛰지 않게 시간을 쌓는다
@@ -1306,7 +1306,7 @@ function frame(now) {
 }
 const loader = new GLTFLoader();
 const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-fetch('./models.json?v=20b').then(r => r.json()).then(m => Promise.all(['props', 'walker', 'deer', 'raccoon', 'rabbit', 'owl', 'eagle'].map(k => loader.parseAsync(b64(m[k]), '')))).then(([pr, wk, dr, rc, rb, ow, eg]) => {
+fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 'walker', 'deer', 'raccoon', 'rabbit', 'owl', 'eagle'].map(k => loader.parseAsync(b64(m[k]), '')))).then(([pr, wk, dr, rc, rb, ow, eg]) => {
   makeCritter('deer', dr); makeCritter('raccoon', rc); makeCritter('rabbit', rb); makeBirds(ow, eg);
   ['Tree_A', 'Tree_B', 'Tree_C'].forEach(n => addKind(pr.scene.getObjectByName(n), 'tree'));
   ['Rock_A', 'Rock_B', 'Rock_C', 'Rock_D', 'Rock_E', 'Rock_F', 'Rock_G', 'Rock_H', 'Rock_I', 'Rock_J'].forEach(n => addKind(pr.scene.getObjectByName(n), 'rock'));
@@ -1316,7 +1316,7 @@ fetch('./models.json?v=20b').then(r => r.json()).then(m => Promise.all(['props',
   mixer = new THREE.AnimationMixer(model); const clip = wk.animations[0]; clipDur = clip.duration; mixer.clipAction(clip).play();
   lamp = new THREE.SpotLight('#ffd9a8', 0, 8, 0.6, 0.95, 1.0); lamp.position.set(0, 1.55, -0.1); lamp.target.position.set(0, 0, -2.6); walker.add(lamp, lamp.target);
   resize(); setTarget('morning', true); applyLook(1);
-  s = 30; stepN = Math.floor(stepPhase(s) * 2); liftN = Math.floor(stepPhase(s) * 2 - 0.42); uTime.value = 0;
+  s = 30; stepN = Math.floor(stepPhase(s) * 2); liftN = Math.floor(stepPhase(s) * 2 - 0.24); uTime.value = 0;
   for (let i = 0; i < 700; i++) advance(1 / 30, true);        // 시작할 때 이미 걸어온 발자국이 보이도록
   camX = pos.x; camZ = pos.z + TB; world(0, true);
   msg.remove(); gate.classList.add('on');
