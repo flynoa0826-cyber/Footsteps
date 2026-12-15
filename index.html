@@ -172,6 +172,8 @@ body.qshow #qpanel:not([hidden]){display:flex}
 .vlike svg{width:14px;height:14px;fill:currentColor;display:block}
 .vlike:hover{opacity:.9}
 .vlike[aria-pressed="true"]{opacity:.95;background:rgba(255,255,255,.12)}
+.vpost .eb,.vpost .vlike,.vpost .vrep{transition:opacity .8s,filter .8s,background .2s}
+.vpost.scatter .eb,.vpost.scatter .vlike,.vpost.scatter .vrep{opacity:0;filter:blur(5px);pointer-events:none;transition:opacity 2.2s ease .7s,filter 2.2s ease .7s}      /* 글이 흩어질 때 머리글·좋아요·신고도 함께 서서히 사라진다 */
 @media (max-width:560px){.vpost .q{font-size:17px}.vpost .eb{font-size:12px;margin-bottom:10px}.vpost .vf{margin-top:10px}}
 #gbbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 116px)}
 @media (max-width:560px){#gbbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}
