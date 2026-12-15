@@ -254,9 +254,18 @@ function terrainY(x, z) {
   const st = lkNear, w = sstep(1.4, -0.1, sd);      // 호수 둘레는 바닥 높이를 한 높이로 고르고, 물 안은 오목하게 판다
   return g + (lkLevel(st) - g) * w - 0.3 * w - 0.22 * sstep(0, -1.0, sd);
 }
+// 바람: 길 앞쪽(-z)에서 사람 등 뒤(+z)로 늘 불어온다. 눈 둔덕은 바람과 직각으로 늘어서고, 지형지물 뒤(바람 아래쪽)에 눈 꼬리가 쌓인다
+const WX = 0.766, WZ = 0.643, WPX = -WZ, WPZ = WX;      // 길과 약 50° 비스듬하게 (둔덕 등성이가 길과 나란한 줄로 겹쳐 보이지 않게)
+function dune(x, z) {      // 바람이 만든 둔덕 무리: 간격·길이가 들쭉날쭉하고 군데군데 끊긴다. 바람이 불어오는 쪽은 완만하고 꼭대기 뒤는 둥글게 떨어진다 (0~약 0.25m)
+  const a = x * WX + z * WZ, b = x * WPX + z * WPZ;
+  const ph = a * (0.1 + 0.07 * vnoise(b * 0.04 + 3, a * 0.02)) + 2.4 * vnoise(b * 0.07 + 11, a * 0.035) + 0.9 * vnoise(b * 0.19, a * 0.06 + 3), f = ph - Math.floor(ph);
+  const prof = f < 0.62 ? sstep(0, 0.62, f) : sstep(1, 0.62, f);      // 꼭대기를 둥글게 (칼날 같은 등성이 선이 생기지 않게)
+  const grp = sstep(0.38, 0.72, vnoise(b * 0.05 + 21, a * 0.05 + 8)) * sstep(0.25, 0.6, vnoise(b * 0.11 + 4, a * 0.09 + 1));      // 둔덕이 무리 지어 있는 곳과 평평한 곳
+  return prof * grp * (0.07 + 0.13 * vnoise(b * 0.045 + 5, a * 0.045 + 7));
+}
 function groundY(x, z) {
   const dp = distToPath(x, z), bank = sstep(0.7, 2.2, dp);
-  return pathH(z) + 6.5 * (vnoise(x * 0.03 + 50, z * 0.03) - 0.42) * sstep(5, 24, dp) + 16 * (vnoise(x * 0.016 + 9, z * 0.016 + 4) - 0.3) * sstep(18, 46, dp) - 0.07 * (1 - bank) + (0.3 * vnoise(x * 0.16, z * 0.16) + 0.05 * vnoise(x * 0.6 + 9, z * 0.6)) * (0.2 + 0.8 * bank);
+  return dune(x, z) * sstep(2.8, 7.5, dp) + pathH(z) + 6.5 * (vnoise(x * 0.03 + 50, z * 0.03) - 0.42) * sstep(5, 24, dp) + 16 * (vnoise(x * 0.016 + 9, z * 0.016 + 4) - 0.3) * sstep(18, 46, dp) - 0.07 * (1 - bank) + (0.3 * vnoise(x * 0.16, z * 0.16) + 0.05 * vnoise(x * 0.6 + 9, z * 0.6)) * (0.2 + 0.8 * bank);
 }
 
 /* ---------- 렌더러 ---------- */
@@ -329,13 +338,15 @@ function sparkle(mat, inst, amp, big) {      // 눈 표면의 반짝임 (바닥,
 sparkle(gMat, false, 0.55);
 const ground = new THREE.Mesh(gGeo, gMat); ground.receiveShadow = true; ground.frustumCulled = false; scene.add(ground);
 const LS = 72, WN = 3 * LS, wPos = new Float32Array(WN * 3 * 3), wUv = new Float32Array(WN * 3 * 2), wGeo = new THREE.BufferGeometry();
-wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setAttribute('uv', new THREE.BufferAttribute(wUv, 2));
+const wR = new Float32Array(WN * 3); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setAttribute('uv', new THREE.BufferAttribute(wUv, 2)); wGeo.setAttribute('aR', new THREE.BufferAttribute(wR, 1));
 const wU = { uT: uTime, uDeep: { value: new THREE.Color('#4f86a0') }, uLight: { value: new THREE.Color('#ffffff') }, uIce: { value: new THREE.Color('#dfeaf5') } };
+// 호수: 반지름(가운데 0 → 호숫가 1)과 각도를 픽셀마다 계산해, 둥근 나이테 무늬는 남기고 가운데로 모이는 면·각도 이음선은 생기지 않게 한다
 const water = new THREE.Mesh(wGeo, new THREE.ShaderMaterial({ uniforms: wU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  vertexShader: 'attribute float aR;varying vec2 vUv;varying float vR;void main(){vUv=uv;vR=aR;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader: `uniform float uT;uniform vec3 uDeep;uniform vec3 uLight;uniform vec3 uIce;varying vec2 vUv;
-    void main(){float rr=vUv.x,e=1.0-rr;float a=vUv.y;      // rr: 가운데 0 → 호숫가 1
-      float rp=sin(rr*22.0-uT*0.9+sin(a*3.0)*0.8)*0.5+0.5;float gl=sin(a*2.0+uT*0.15)*0.5+0.5;
+    varying float vR;
+    void main(){float rr=clamp(length(vUv)/vR,0.0,1.0),e=1.0-rr;float a=atan(vUv.y,vUv.x);
+      float rp=sin(rr*22.0-uT*0.9+sin(a*3.0)*0.8)*0.5+0.5;float gl=(sin(vUv.x*0.9+uT*0.15)*sin(vUv.y*0.8-uT*0.11))*0.5+0.5;
       vec3 c=mix(uDeep,uLight,0.08+0.05*rp*smoothstep(0.2,0.8,rr)*smoothstep(1.0,0.75,rr)+0.1*gl*smoothstep(0.7,0.1,rr)+0.12*smoothstep(0.55,0.85,rr));
       c=mix(c,uIce,smoothstep(0.8,0.99,rr)*0.8);
       gl_FragColor=vec4(c,smoothstep(0.0,0.08,e));
@@ -346,26 +357,41 @@ function updateWater(cz) {
   let n = 0; const k0 = Math.floor(-cz / SK);
   for (let k = k0 - 1; k <= k0 + 1; k++) {
     const st = streamOf(k); if (!st) continue;
-    const yc = lkLevel(st) - 0.3 + 0.06, put = (x, y, z, u, v) => { wPos.set([x, y, z], n * 3); wUv.set([u, v], n * 2); n++; };
+    const yc = lkLevel(st) - 0.3 + 0.06, put = (x, y, z, u, v, R) => { wPos.set([x, y, z], n * 3); wUv.set([u, v], n * 2); wR[n] = R; n++; };
     for (let i = 0; i < LS; i++) {
       const a0 = i / LS * 6.2832, a1 = (i + 1) / LS * 6.2832, r0 = lkR(st, a0) * 0.97 + 0.03, r1 = lkR(st, a1) * 0.97 + 0.03;
-      put(st.cx, yc, st.cz, 0, a0); put(st.cx + Math.cos(a0) * r0, yc, st.cz + Math.sin(a0) * r0, 1, a0); put(st.cx + Math.cos(a1) * r1, yc, st.cz + Math.sin(a1) * r1, 1, a1);
+      const c0 = Math.cos(a0) * r0, s0 = Math.sin(a0) * r0, c1 = Math.cos(a1) * r1, s1 = Math.sin(a1) * r1;      // uv = 가운데에서의 거리(m), aR = 그 방향의 호숫가 반지름
+      put(st.cx, yc, st.cz, 0, 0, (r0 + r1) / 2); put(st.cx + c0, yc, st.cz + s0, c0, s0, r0); put(st.cx + c1, yc, st.cz + s1, c1, s1, r1);
     }
   }
-  wGeo.setDrawRange(0, n); wGeo.attributes.position.needsUpdate = wGeo.attributes.uv.needsUpdate = true;
+  wGeo.setDrawRange(0, n); wGeo.attributes.position.needsUpdate = wGeo.attributes.uv.needsUpdate = wGeo.attributes.aR.needsUpdate = true;
 }
 // 나무 아래 눈 (단면도 기준): 나무 바로 아래는 눈이 거의 없이 움푹 파이고, 가지 끝 바깥에 눈이 둥근 턱처럼 쌓였다가 완만하게 내려간다
 const WELL_D = 0.42, WELL_H = 0.22, cUnder = new THREE.Color('#a59a91'), cRock = new THREE.Color('#4e4660');
 const wellDy = sc => -WELL_D * sc;      // 나무 밑동 자리의 높이 차 (나무를 이만큼 내려 놓는다)
 function wellAt(rho) { return -WELL_D * (1 - sstep(0.6, 1.02, rho)) + WELL_H * sstep(0.82, 1.12, rho) * (1 - sstep(1.12, 1.85, rho)); }
 const gCache = new Map(), gTint = new Map();
-function groundAt(x, z) {      // 한 점의 땅 높이 (지형 + 나무 아래 눈 구덩이·턱)와 나무 밑 색 비율
+const snowY = (x, z) => groundAt(x, z)[0];      // 눈 꼬리·구덩이까지 포함한 실제 눈 높이 (동물 발·발자국용)
+function lee(dx, dz, r, L, H) {      // 지형지물 바람 아래쪽에 생기는 눈 꼬리: 뿌리에서 볼록 솟았다가 길게 낮아지며, 아래로 갈수록 폭이 넓어진다
+  const a = dx * WX + dz * WZ, b = dx * WPX + dz * WPZ; if (a < -r || a > L + r) return 0;
+  const w = r * (1 + 0.6 * Math.max(0, a) / L), side = Math.exp(-(b * b) / (w * w));
+  return H * side * sstep(-r * 0.6, r * 0.5, a) * (1 - sstep(L * 0.25, L, a));
+}
+function groundAt(x, z) {      // 한 점의 땅 높이 (지형 + 나무 아래 눈 구덩이·턱 + 나무·바위 뒤 눈 꼬리)와 나무 밑 색 비율
   let h = terrainY(x, z), u = 0;
   if (kinds.tree.length) {
     const ci = Math.floor(x / CS), cj = Math.floor(z / CS); let dp = -1;
     for (let j = cj - 2; j <= cj + 2; j++) for (let i = ci - 2; i <= ci + 2; i++) {
-      const t = treeAt(i, j); if (!t) continue; const rho = Math.hypot(x - t.x, z - t.z) / t.R; if (rho >= 1.85) continue;
-      if (dp < 0) dp = distToPath(x, z);
+      const t = treeAt(i, j);
+      if (!t) {      // 바위 칸이면 바위 뒤 눈 꼬리 (숲 배치와 같은 규칙으로 바위 자리를 찾는다)
+        if (h2(i, j, 3) < 0.74 + 0.3 * vnoise(i * 0.3 + 30, j * 0.3) || h2(i, j, 6) >= 0.7) continue;
+        const rx = (i + 0.5 + (h2(i, j, 1) - 0.5) * 0.8) * CS, rz = (j + 0.5 + (h2(i, j, 2) - 0.5) * 0.8) * CS; if (Math.abs(x - rx) > 5 || Math.abs(z - rz) > 5) continue;
+        if (distToPath(rx, rz) <= 1.4 || streamDist(rx, rz) <= 0.9) continue; if (dp < 0) dp = distToPath(x, z);
+        const sc = 0.6 + 0.7 * h2(i, j, 4); h += lee(x - rx, z - rz, 0.45 * sc, 1.6 + 1.6 * sc, 0.2 * sc) * sstep(1.3, 2.6, dp); continue;
+      }
+      const ddx = x - t.x, ddz = z - t.z; if (Math.abs(ddx) > 6 || Math.abs(ddz) > 6) continue; if (dp < 0) dp = distToPath(x, z);
+      h += lee(ddx, ddz, t.R * 0.75, 2.2 + 2.6 * t.sc, 0.26 * (0.6 + t.sc)) * sstep(1.3, 2.6, dp);      // 나무 뒤 눈 꼬리
+      const rho = Math.hypot(ddx, ddz) / t.R; if (rho >= 1.85) continue;
       h += wellAt(rho) * (t.sc / 0.9) * sstep(1.0, 2.0, dp);      // 길은 평평하게 둔다
       u = Math.max(u, 0.55 * (1 - sstep(0.25, 0.9, rho)));
     }
@@ -382,6 +408,12 @@ function updateGround(cx, cz) {
     if (h === undefined) { const g = groundAt(gBase[i * 3] + cx, gBase[i * 3 + 2] + cz); h = g[0]; gCache.set(key, h); if (g[1] > 0.001) gTint.set(key, g[1]); }
     p[i * 3 + 1] = h; const u = gTint.get(key) || 0, k = i * 3;
     gCol[k] = 1 + (cUnder.r - 1) * u; gCol[k + 1] = 1 + (cUnder.g - 1) * u; gCol[k + 2] = 1 + (cUnder.b - 1) * u;
+  }
+  // 패인 곳(구덩이·둔덕 뒷골·눈 꼬리 사이)은 안쪽으로 갈수록 푸른 그늘이 짙어진다: 주변보다 낮은 정도만큼 푸르게
+  for (let r = 1; r < gnz; r++) for (let c = 1; c < gnx; c++) {
+    const i = r * nc + c, h = p[i * 3 + 1], av = (p[(i - 1) * 3 + 1] + p[(i + 1) * 3 + 1] + p[(i - nc) * 3 + 1] + p[(i + nc) * 3 + 1]) * 0.25, k = i * 3;
+    const hol = clamp((av - h) * 9, 0, 1) * 0.75; if (hol <= 0.003) continue;
+    gCol[k] *= 1 - 0.2 * hol; gCol[k + 1] *= 1 - 0.12 * hol; gCol[k + 2] *= 1 - 0.01 * hol;
   }
   gGeo.computeVertexNormals();
   gPos.needsUpdate = true; gGeo.attributes.color.needsUpdate = true;
@@ -441,7 +473,7 @@ for (let i = 0; i < FP; i++) prints.setMatrixAt(i, dummy.matrix);
 scene.add(prints);
 let fpI = 0;
 function stamp(x, z, ry, t, size = 0.84) {
-  dummy.position.set(x, terrainY(x, z) + 0.012, z); dummy.rotation.set(0, ry, 0); dummy.scale.setScalar(size); dummy.updateMatrix();
+  dummy.position.set(x, snowY(x, z) + 0.012, z); dummy.rotation.set(0, ry, 0); dummy.scale.setScalar(size); dummy.updateMatrix();
   prints.setMatrixAt(fpI, dummy.matrix); fpSeed.array[fpI] = Math.random() * 10; fpBirth.array[fpI] = t;
   fpI = (fpI + 1) % FP; prints.instanceMatrix.needsUpdate = fpSeed.needsUpdate = fpBirth.needsUpdate = true;
 }
@@ -502,6 +534,8 @@ const P = {
 const NUM = ['el', 'az', 'spark', 'lamp', 'dawn', 'head'], COL = ['lit', 'shade', 'haze', 'sky'];
 Object.assign(P.dawn, { sky: '#2b3163', star: 0.45, spark: 0.6, dawn: 1 }); ['morning', 'noon', 'evening', 'night'].forEach(k => P[k].dawn = 0); P.evening.spark = 0.8; P.night.spark = 0.55; Object.assign(P.morning, { sky: '#8fbbe8', star: 0 }); Object.assign(P.noon, { sky: '#6fa9ea', star: 0 }); Object.assign(P.evening, { sky: '#2c2a52', star: 0.85 }); Object.assign(P.night, { sky: '#04061a', star: 1 });
 NUM.push('star');
+// 새벽·저녁·심야는 전체를 더 어둡게 (밤 분위기를 살린다): 땅·그늘·안개·하늘 색을 함께 낮춘다 (선형 밝기 배율)
+for (const [k, f] of [['dawn', 0.62], ['evening', 0.62], ['night', 0.55]]) ['lit', 'shade', 'haze', 'sky'].forEach(c => { P[k][c] = '#' + new THREE.Color(P[k][c]).multiplyScalar(f).getHexString(); });
 const cur = {}, tgt = {};
 let tName = 'morning';
 function setTarget(name, instant) {
@@ -536,7 +570,9 @@ function applyLook(k) {
 }
 
 /* ---------- 하늘(시간대별 색, 해와 달, 구름, 별)과 먼 산 ---------- */
-const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uCloudCol: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uStar: { value: 0 }, uCloud: { value: 1 }, uMoon: { value: 0 }, uAur: { value: 0 }, uDawn: { value: 0 }, uDance: { value: 0 }, uAT: { value: 0 }, uPk: { value: 0.5 }, uFr: { value: 0 }, uCv: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uCw: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uCc: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uYel: { value: 0 }, uMW: { value: new THREE.Vector3(0.58, -0.775, -0.245) }, uAurR: { value: new THREE.Vector3(0, 0, 0) }, uT: uTime };
+// 달 모양: 컴퓨터의 오늘 날짜로 달의 나이(2000-01-06 18:14 UTC 삭 기준, 한 주기 29.530589일)를 구해 위상각으로 쓴다 (0 = 삭, π = 보름)
+function moonPhase(t = Date.now()) { const age = ((t - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % 29.530589 + 29.530589) % 29.530589; return age / 29.530589 * 2 * Math.PI; }
+const skyU = { uMD: { value: new THREE.Vector3(0.4, 0.5, -0.7) }, uPh: { value: moonPhase() }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uCloudCol: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uStar: { value: 0 }, uCloud: { value: 1 }, uMoon: { value: 0 }, uAur: { value: 0 }, uDawn: { value: 0 }, uDance: { value: 0 }, uAT: { value: 0 }, uPk: { value: 0.5 }, uFr: { value: 0 }, uCv: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uCw: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uCc: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uYel: { value: 0 }, uMW: { value: new THREE.Vector3(0.58, -0.775, -0.245) }, uAurR: { value: new THREE.Vector3(0, 0, 0) }, uT: uTime };
 const aur = { on: false, v: 0, t: 12 + Math.random() * 25 }; let aSpd = 1;
 /* ---------- 오로라: 하늘에 띄운 리본 (아래 끝선을 따라 세로로 선 빛의 막). 사진 2번형·3번형 ---------- */
 const aurG = new THREE.Group(); aurG.renderOrder = -8.6; scene.add(aurG); const aurR = [];
@@ -607,23 +643,26 @@ function aurPlace() { if (aur.v > 0.05) return; aurLayout(Math.random() < 0.5 ? 
   const por = MOB && camera.aspect < 1, vc = por ? 0.05 : 0.42; skyU.uAurR.value.set(-vc + rad(-8 + Math.random() * 16) * (por ? 0.5 : 1), 0, 0); }      // 세로 모바일 화면: 가로로 좁게 모아 화면 안에 들어오게      // 오로라를 바라보는 하늘 가운데쯤에      // 하늘 높은 곳의 무작위 위치
 const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader: `uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uCloudCol;uniform vec3 uCloudSh;uniform float uStar;uniform float uCloud;uniform float uMoon;uniform float uAur;uniform float uDawn;uniform float uDance;uniform vec3 uAurR;uniform float uAT;uniform vec3 uMW;uniform float uPk;uniform float uFr;uniform vec4 uCv[3];uniform vec4 uCw[3];uniform vec4 uCc[3];uniform float uYel;uniform float uT;varying vec3 vD;
+  fragmentShader: `uniform vec3 uMD;uniform float uPh;uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uCloudCol;uniform vec3 uCloudSh;uniform float uStar;uniform float uCloud;uniform float uMoon;uniform float uAur;uniform float uDawn;uniform float uDance;uniform vec3 uAurR;uniform float uAT;uniform vec3 uMW;uniform float uPk;uniform float uFr;uniform vec4 uCv[3];uniform vec4 uCw[3];uniform vec4 uCc[3];uniform float uYel;uniform float uT;varying vec3 vD;
     float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float h31(vec3 p){p=fract(p*vec3(443.897,441.423,437.195));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
     float fbm(vec2 p){return 0.5*vn(p)+0.27*vn(p*2.1+3.7)+0.15*vn(p*4.3+9.1)+0.08*vn(p*8.7+1.3);}
     void main(){vec3 d=normalize(vD);float h=max(d.y,0.0);
       vec3 c=mix(uHor,uZen,pow(smoothstep(0.0,0.6,h),0.75));
-      float sd=dot(d,normalize(uSun));
-      float disc=smoothstep(mix(0.99955,0.9991,uMoon),mix(0.9997,0.99945,uMoon),sd);
-      vec3 mT=normalize(cross(normalize(uSun),vec3(0.0,1.0,0.0)));float sd2=dot(d,normalize(normalize(uSun)+mT*0.026+vec3(0.0,0.012,0.0)));
-      disc*=1.0-uMoon*smoothstep(0.9991,0.99945,sd2);disc*=1.0-uDawn;
+      vec3 mD=normalize(mix(normalize(uSun),normalize(uMD),uMoon));float sd=dot(d,mD);
+      float sunDisc=smoothstep(0.99955,0.9997,sd);
+      vec3 mR=normalize(cross(mD,vec3(0.0,1.0,0.0)));vec3 mU=cross(mR,mD);vec2 mp=vec2(dot(d,mR),dot(d,mU))/0.036;float mr=length(mp);
+      float mIn=smoothstep(1.0,0.93,mr)*step(0.0,sd);float yy=sqrt(max(1.0-mp.y*mp.y,0.0));float cph=cos(uPh);
+      float lit=uPh<3.14159?smoothstep(-0.06,0.06,mp.x-yy*cph):smoothstep(-0.06,0.06,-mp.x-yy*cph);
+      float ill=0.5-0.5*cph;float moonDisc=mIn*(0.04+0.96*lit)*mix(1.0,0.62,ill);
+      float disc=mix(sunDisc,moonDisc,uMoon);disc*=1.0-uDawn;
       vec2 cuv=d.xz/(d.y+0.16)*1.1+vec2(uT*0.006,uT*0.002);float n=fbm(cuv);
       float cl=smoothstep(0.5,0.74,n+0.06)*uCloud*smoothstep(0.015,0.16,d.y);
             float mwd=dot(d,uMW);float mwN=fbm(d.xy*6.0+d.zx*4.0);float mwB=exp(-mwd*mwd/0.012)*(0.35+0.65*mwN);
       float mwV=smoothstep(0.6,0.95,uStar)*smoothstep(0.02,0.25,d.y)*(1.0-0.85*cl);
       c+=vec3(0.5,0.52,0.75)*0.12*mwB*mwV;
-      c+=uSunCol*(disc*(1.0-0.6*uMoon)+(1.0-uDawn)*((0.45-0.38*uMoon)*pow(max(sd,0.0),mix(60.0,220.0,uMoon))+(0.16-0.15*uMoon)*pow(max(sd,0.0),8.0)));
+      c+=uSunCol*(disc*(1.0-0.6*uMoon)+(1.0-uDawn)*mix(1.0,mix(0.75,0.55,ill),uMoon)*((0.45-0.38*uMoon)*pow(max(sd,0.0),mix(60.0,220.0,uMoon))+(0.16-0.15*uMoon)*pow(max(sd,0.0),8.0)));
       if(uDawn>0.01){float fa=max(dot(normalize(d.xz+vec2(0.0001)),normalize(uSun.xz+vec2(0.0001))),0.0);float hz=exp(-max(d.y,0.0)*7.0);
         float hz2=exp(-max(d.y-0.12,0.0)*6.0);c+=(vec3(1.0,0.5,0.3)*pow(fa,5.0)*hz2*0.9+vec3(0.95,0.6,0.62)*pow(fa,1.5)*exp(-max(d.y,0.0)*2.5)*0.3)*uDawn*(1.0-0.6*cl);}
       if(uAur>0.01){       // 오로라가 뜬 밤: 하늘 바탕을 짙은 파랑으로, 3번형은 지평선 위 옅은 노란빛 (오로라 자체는 리본으로 그린다)
@@ -663,35 +702,32 @@ const starPts = (() => {
   m.frustumCulled = false; m.renderOrder = -9.5; scene.add(m); m.userData.dir = dir; return m;
 })();
 
-// 먼 산 (원경): 낮게 깔린 로우폴리 설산 띠. 잘게 깎인 삼각 면, 빛 받는 면은 크림빛 흰색·그늘진 면은 푸른 보랏빛, 바위색 없이 전부 눈. 오로라를 가리지 않도록 높이는 낮게
+// 먼 산 (원경): 평면 실루엣 설산 3겹. 먼 겹일수록 하늘빛에 묻혀 연하다. 오로라를 가리지 않도록 높이는 낮게
 const MT = [[250, 70, 50, 5], [195, 46, 30, 9], [150, 30, 16, 13]];      // [거리, 띠 폭, 최고 높이, 씨앗]: 먼 설산 줄기 → 가까운 낮은 둔덕
 const mtU = MT.map(() => ({ uCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSnow: { value: new THREE.Color() }, uDawn: { value: 0 }, uSunXZ: { value: new THREE.Vector2(0, -1) }, uSunD: { value: new THREE.Vector3(0, 1, 0) } })), mts = [];
 const mtG = new THREE.Group(); scene.add(mtG);
-MT.forEach(([R, W, Hm, seed], li) => {
-  const NL = MT.length - 1, NA = li === 0 ? 300 : 240, NR = 6;
-  let rs = seed * 7919 + 13; const rnd = () => (rs = (rs * 9301 + 49297) % 233280) / 233280;
-  const pk = []; for (let i = 0; i < (li === 0 ? 70 : 50); i++) pk.push([rnd() * PI * 2, 0.3 + rnd() * 0.7, (li === 0 ? 0.07 : 0.1) + rnd() * 0.12]);      // 봉우리: 각도, 높이, 폭
-  const ridge = a => { let m = 0, sm = 0; for (const [c, h, w] of pk) { let d = Math.abs(a - c); d = Math.min(d, PI * 2 - d); const v = h * Math.max(0, 1 - d / w); m = Math.max(m, v); sm += v * 0.35; } return Math.min(1, Math.max(m, sm)); };      // 봉우리들이 이어져 하나의 산줄기가 되게
-  const V = []; for (let r = 0; r <= NR; r++) { const row = []; for (let i = 0; i < NA; i++) {
-    const a = (i + (rnd() - 0.5) * 0.5) / NA * PI * 2, u = r / NR, rr = R - W / 2 + W * u + (rnd() - 0.5) * W / NR * 0.6;
-    const prof = Math.sin(PI * Math.min(1, u * 1.15)) ** 0.8, jag = 0.82 + 0.18 * vnoise(a * 40 + seed, r * 3.1);
-    const h = r === 0 ? -6 : -6 + (Hm + 6) * prof * (0.32 + 0.68 * ridge(a + (u - 0.5) * 0.05)) * jag;
-    row.push([Math.sin(a) * rr, h, Math.cos(a) * rr]); } V.push(row); }
-  const P = [], D = [];
-  for (let r = 0; r < NR; r++) for (let i = 0; i < NA; i++) {
-    const j = (i + 1) % NA, A = V[r][i], B = V[r][j], C = V[r + 1][i], E = V[r + 1][j];
-    const t = (i + r) % 2 ? [[A, C, B], [B, C, E]] : [[A, C, E], [A, E, B]];
-    for (const tr of t) for (const v of tr) { P.push(...v); D.push(Math.max(0, (v[1] + 6) / (Hm + 6))); }
+MT.forEach(([R, W, Hm, seed], li) => {      // 평면 실루엣 설산: 꼭대기만 둥근 45° 마름모 봉우리들이 겹치고, 위쪽은 톱니 경계의 눈, 아래는 한 톤 어두운 면
+  const NL = MT.length - 1; let rs = seed * 7919 + 13; const rnd = () => (rs = (rs * 9301 + 49297) % 233280) / 233280;
+  const P = [], L = [], N = li === 0 ? 34 : li === 1 ? 40 : 50;
+  for (let k = 0; k < N; k++) {
+    const h = Hm * (0.42 + 0.58 * rnd() ** 0.8), Hv = h + 6, c = (k + (rnd() - 0.5) * 0.7) / N * PI * 2, Rp = R + (h / Hm - 0.6) * W * 0.7 + (rnd() - 0.5) * 4, rr = 0.045 * Hv, ph = rnd(), ns = 28;
+    const pt = x => { const y = h - (Math.sqrt(x * x + rr * rr) - rr), an = c + x / Rp; return [Math.sin(an) * Rp, y, Math.cos(an) * Rp]; };
+    for (let i = 0; i < ns; i++) {
+      const s0 = -1 + 2 * i / ns, s1 = -1 + 2 * (i + 1) / ns, x0 = Math.sign(s0) * s0 * s0 * Hv * 1.02, x1 = Math.sign(s1) * s1 * s1 * Hv * 1.02;      // 꼭대기 근처를 촘촘하게
+      const t0 = pt(x0), t1 = pt(x1), b0 = [t0[0], -8, t0[2]], b1 = [t1[0], -8, t1[2]];
+      for (const [v, x] of [[b0, x0], [t0, x0], [t1, x1], [b0, x0], [t1, x1], [b1, x1]]) { P.push(...v); L.push(x, v[1], h, ph); }
+    }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aH', new THREE.Float32BufferAttribute(D, 1)); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aL', new THREE.Float32BufferAttribute(L, 4));
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: mtU[li], side: THREE.DoubleSide, fog: false,
-    vertexShader: 'attribute float aH;varying float vH;varying vec3 vN;varying vec2 vXZ;void main(){vH=aH;vN=normal;vXZ=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: `uniform vec3 uCol;uniform vec3 uHaze;uniform vec3 uSnow;uniform float uDawn;uniform vec2 uSunXZ;uniform vec3 uSunD;varying float vH;varying vec3 vN;varying vec2 vXZ;
-      void main(){vec3 n=normalize(vN);if(dot(n,vec3(vXZ.x,0.0,vXZ.y))>0.0)n=-n;
-        float l=clamp(dot(n,normalize(uSunD+vec3(0.0,0.35,0.0)))*0.9+0.35,0.0,1.0);
-        vec3 c=mix(uCol,uSnow,smoothstep(0.08,0.9,l));
-        c=mix(uHaze,c,(0.55+0.45*smoothstep(0.0,0.5,vH))*${(0.82 + 0.18 * li / NL).toFixed(2)});
-        float fa=pow(max(dot(normalize(vXZ),uSunXZ),0.0),4.0);c+=vec3(0.75,0.36,0.3)*fa*uDawn*${(0.45 - 0.3 * li / NL).toFixed(2)};gl_FragColor=vec4(c,1.0);
+    vertexShader: 'attribute vec4 aL;varying vec4 vL;varying vec2 vXZ;void main(){vL=aL;vXZ=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `uniform vec3 uCol;uniform vec3 uHaze;uniform vec3 uSnow;uniform float uDawn;uniform vec2 uSunXZ;varying vec4 vL;varying vec2 vXZ;
+      void main(){float h=vL.z,Hv=h+6.0,x=vL.x,y=vL.y;
+        float P=Hv*0.17,z=abs(fract(x/P+vL.w)-0.5)*2.0;float sl=h-0.3*Hv+(z-0.5)*0.12*Hv;
+        float aa=fwidth(y-sl)*0.8+1e-4;float sn=smoothstep(-aa,aa,y-sl);
+        vec3 body=mix(uCol,uSnow,0.22);vec3 sc=uSnow;float ls=dot(sc,vec3(0.3,0.59,0.11)),lb=dot(body,vec3(0.3,0.59,0.11));if(ls<lb*1.25)sc*=lb*1.25/max(ls,1e-3);vec3 c=mix(body,sc,sn);
+        c=mix(uHaze,c,${(0.6 + 0.3 * li / NL).toFixed(2)}*(0.8+0.2*smoothstep(-6.0,0.35*${Hm.toFixed(1)},y)));
+        float fa=pow(max(dot(normalize(vXZ),uSunXZ),0.0),4.0);c+=vec3(0.75,0.36,0.3)*fa*uDawn*${(0.45 - 0.3 * li / NL).toFixed(2)}*(0.6+0.4*sn);gl_FragColor=vec4(c,1.0);
         #include <colorspace_fragment>
       }` }));
   m.frustumCulled = false; m.renderOrder = -9 + li; mtG.add(m); mts.push(m);
@@ -900,7 +936,7 @@ function startDrink(st) {        // 시냇가에서 물을 마신다
   crEv = { mode: 'drink', name, t: 0, st, L, items: [] };
   L.forEach((d, i) => {
     const a = a0 + (i - (n - 1) / 2) * (0.9 + 1.4 * sp.sc) / st.r, rr = lkR(st, a) + sp.bank * d.g.scale.x, x = st.cx + Math.cos(a) * rr, z = st.cz + Math.sin(a) * rr;
-    d.g.position.set(x, terrainY(x, z) + 0.03, z); d.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)) + (i ? 0.25 : -0.15); d.g.visible = true;      // 호수 가운데를 바라본다
+    d.g.position.set(x, snowY(x, z) + 0.03, z); d.g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)) + (i ? 0.25 : -0.15); d.g.visible = true;      // 호수 가운데를 바라본다
     d.mx.stopAllAction(); d.a.Drink.reset().play(); d.mx.setTime(i * 0.4); d.hop = 0;
   });
 }
@@ -946,7 +982,7 @@ function critterTick(dt) {
     if (sp.hopMove) { const hT = d.dur / d.a.Bound.timeScale, n = (ev.t - it.delay) / hT, e = clamp(((n % 1) - 0.14) / 0.66, 0, 1); uu = Math.min(1, (Math.floor(n) + 0.5 * e + 0.5 * e * e * (3 - 2 * e)) * hT / it.dur); }   // 토끼는 공중에 떠 있는 동안에만 앞으로 나간다
     it.c.getPointAt(uu, dP); it.c.getTangentAt(uu, dT);
     const x = dP.x, z = dP.y, ry = Math.atan2(-dT.x, -dT.y);
-    d.g.position.set(x, terrainY(x, z), z); d.g.rotation.y = ry; d.g.visible = true; d.mx.update(dt); if (ev.name === 'rabbit') rabTilt(d);
+    d.g.position.set(x, snowY(x, z), z); d.g.rotation.y = ry; d.g.visible = true; d.mx.update(dt); if (ev.name === 'rabbit') rabTilt(d);
     const h0 = d.hop; d.hop += dt * d.a.Bound.timeScale;
     if (ev.name === 'deer') for (const ph of [0.12, 0.5]) if (h0 % d.dur < d.dur * ph && (d.hop % d.dur >= d.dur * ph || d.hop % d.dur < h0 % d.dur)) deerStep(x, z);      // 사슴 발굽이 눈을 밟는 순간
     if (sp.spray && h0 < d.dur * 0.42 && d.hop >= d.dur * 0.42) { const bx = Math.sin(ry), bz = Math.cos(ry), k = d.g.scale.x; kick(x + bx * 0.45 * k, terrainY(x, z), z + bz * 0.45 * k, 16, bx * 2.2, bz * 2.2, 1.5, 3.2, 1.5); }   // 뒷발로 차고 나갈 때 눈이 뒤로 날린다
@@ -1100,6 +1136,7 @@ let view = 'bird', vB = 0, camY = 0, vpH = 1; const RD = 3.3, RH = 1.42, rP = ne
 let orb = 0, orbS = 0, tlt = 0, tltS = 0; const TMIN = -0.12, TMAX = 40 * Math.PI / 180, OMAX = 60 * Math.PI / 180; const oP = new THREE.Vector2(), oL = new THREE.Vector2();      // 3인칭 후방: 인물 둘레 원형 레일 위 카메라 각도 (좌우 60°, 위 40°까지)
 function setView(v, instant) { if (v === 'free') v = 'rear'; if (v !== view || v !== 'rear') { orb = 0; tlt = 0; } orbS = Math.atan2(Math.sin(orbS), Math.cos(orbS)); view = v; document.body.classList.toggle('free', v === 'rear'); if (instant) { vB = v === 'bird' ? 0 : 1; rInit = false; } document.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }
 const hdP = new THREE.Vector3();
+const mdF = new THREE.Vector3(), mdT = new THREE.Vector3(), mdA = new THREE.Vector3();
 function world(dt, snap) {
   const k = snap ? 1 : 1 - Math.exp(-dt * 2.0);
   camX += (pos.x - camX) * k; camZ += (pos.z + TB - camZ) * k; camY += (pos.y - camY) * k;
@@ -1132,6 +1169,26 @@ function world(dt, snap) {
   uPx.value = vpH / (2 * Math.tan(rad(fov / 2)));
   scene.fog.near = camD * 1.05 + (13 - camD * 1.05) * e; scene.fog.far = camD + 90 + (50 - camD - 90) * e;
   // 먼 산은 카메라를 따라가고 높이는 인물이 선 땅 높이에 맞춘다 (길이 오르내려도 지평선에 걸리게). 버드아이뷰에서는 가까운 큰 판처럼 보이므로 숨긴다
+  {      // 달은 인물이 바라보는 방향 기준 2시 쪽(화면 오른쪽 위)에 둔다: 좌우는 화면 반폭의 약 1/3, 높이는 화면 위쪽 1/8 지점 (양옆의 큰 나무에 가리지 않는 하늘)
+    const vh = rad(camera.fov / 2), hh = Math.atan(Math.tan(vh) * camera.aspect), az = 0.26 * hh;
+    camera.getWorldDirection(mdF); const el = clamp(Math.asin(clamp(mdF.y, -1, 1)) + 0.66 * vh, rad(12), rad(72)), ch = Math.cos(el);
+    const hl = Math.hypot(mdF.x, mdF.z) || 1, fx = mdF.x / hl, fz = mdF.z / hl, rx = -fz, rz = fx;      // 화면이 바라보는 방향(인물 뒤에서 보는 시선) 기준으로 오른쪽에 둔다
+    mdT.set((fx * Math.cos(az) + rx * Math.sin(az)) * ch, Math.sin(el), (fz * Math.cos(az) + rz * Math.sin(az)) * ch);
+    if (ea > 0.001) {      // 오로라 뷰: 화면 오른쪽 위 구석(가로 91%, 세로 15%)에 두되 명언 상자와 겹치지 않게 화면 픽셀로 자리를 잡는다
+      const W = innerWidth, H = innerHeight, tv = Math.tan(vh), rp = Math.tan(0.036) / tv * H / 2 * 1.15;
+      let cx, cy;
+      if (W <= 560) { cx = W - 18 - rp; cy = Math.max(0.34 * H, 0.126 * H + 190 + rp); }      // 모바일: 명언이 위쪽 전체 폭을 쓰므로 명언 아래 오른쪽
+      else {
+        const qR = 0.68 * W + Math.min(520, 0.64 * W - 20) / 2;
+        cx = Math.min(Math.max(0.91 * W, qR + 24 + rp), W - 18 - rp); cy = 0.15 * H;
+        if (cx - rp < qR + 24) cy = 0.126 * H + 190 + rp;      // 창이 좁아 옆에 자리가 없으면 명언 아래로
+        cy = Math.max(cy, 76 + rp);      // 오른쪽 위 FPS 표시와 겹치지 않게
+      }
+      mdA.set((cx / W * 2 - 1) * tv * camera.aspect, (1 - cy / H * 2) * tv, -1).applyQuaternion(camera.quaternion).normalize();
+      mdT.lerp(mdA, ea).normalize();
+    }
+    skyU.uMD.value.lerp(mdT, snap ? 1 : 1 - Math.exp(-dt * 2)).normalize();
+  }
   sky.position.copy(camera.position); mtG.position.set(camera.position.x, pos.y, camera.position.z); mtG.visible = vB > 0.35; starPts.position.copy(camera.position); aurG.position.copy(camera.position); aurU.uA.value = aur.v; aurU.uAT.value = skyU.uAT.value; aurU.uDance.value = skyU.uDance.value; aurU.uFr.value = skyU.uFr.value; aurG.visible = aur.v > 0.003; skyU.uCloud.value = snowCur;
   aur.t -= dt; if (aur.t <= 0) { aur.on = !aur.on && cur.star > 0.6; if (aur.on) aurPlace(); aur.t = aur.on ? 35 + Math.random() * 40 : 30 + Math.random() * 70; }      // 저녁과 심야에 가끔 오로라
   aur.v += ((aur.on && cur.star > 0.6 ? 1 : 0) - aur.v) * (snap ? 1 : 1 - Math.exp(-dt * 0.45)); skyU.uAur.value = aur.v; skyU.uDance.value = clamp(4 * aur.v * (1 - aur.v), 0, 1);
@@ -1518,6 +1575,11 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   window.__walk = {
+    qFit() { const v = skyU.uMD.value.clone().multiplyScalar(50).add(camera.position).project(camera), mx = (v.x + 1) / 2 * innerWidth, my = (1 - v.y) / 2 * innerHeight, rp = Math.tan(0.036) / Math.tan(rad(camera.fov / 2)) * innerHeight / 2;
+      let worst = 1e9, wi = -1, box = null; QUOTES.forEach((q, i) => { qText.textContent = qStr(i); qName.textContent = q[1]; qEl.hidden = false; qEl.className = 'quote show named'; const r = qEl.getBoundingClientRect(); const dx = Math.max(r.left - mx, 0, mx - r.right), dy = Math.max(r.top - my, 0, my - r.bottom), gap = Math.hypot(dx, dy) - rp; if (gap < worst) { worst = gap; wi = i; box = [r.left, r.top, r.right, r.bottom].map(Math.round); } });
+      qText.textContent = qStr(wi); qName.textContent = QUOTES[wi][1]; renderer.render(scene, camera); return { moon: [Math.round(mx), Math.round(my), Math.round(rp)], gap: Math.round(worst), wi, box }; },
+    moonProj() { const v = skyU.uMD.value.clone().multiplyScalar(50).add(camera.position).project(camera); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight), +v.x.toFixed(3), +v.y.toFixed(3), +skyU.uMoon.value.toFixed(2), +camera.fov.toFixed(1), +camera.aspect.toFixed(2)]; },
+    moonAt(dateStr) { skyU.uPh.value = moonPhase(dateStr ? Date.parse(dateStr) : Date.now()); return +skyU.uPh.value.toFixed(3); },
     rtSign(v) { RT_SIGN = v; return RT_SIGN; },
     shCheck() {      // 명언을 누른 직후부터 별똥별이 모두 사라질 때까지, 하나하나 화면 안에 보였던 시간 비율 (시험용)
       const rec = SH.map(() => [0, 0]), v = new THREE.Vector3(); let launched = SH.filter(o => o.m.visible).length;
