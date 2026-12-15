@@ -700,14 +700,14 @@ MT.forEach(([R, W, Hm, seed], li) => {
 /* ---------- 별똥별: 밤에 1분에 두 개 정도, 명언을 누르면 1~5개 ---------- */
 const SH = [], shCam = new THREE.Vector3(), shF = new THREE.Vector3(), shA = new THREE.Vector3(), shB = new THREE.Vector3(), shP = new THREE.Vector3();
 let shNext = 10 + Math.random() * 30;
-for (let i = 0; i < 14; i++) {
+for (let i = 0; i < 72; i++) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute([0, 0, 1, 1], 1)); g.setAttribute('aV', new THREE.Float32BufferAttribute([-1, 1, -1, 1], 1)); g.setIndex([0, 2, 1, 1, 2, 3]);
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uP: { value: 0 }, uL: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     vertexShader: 'attribute float aU;attribute float aV;varying float vU;varying float vV;void main(){vU=aU;vV=aV;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: 'uniform float uA;varying float vU;varying float vV;void main(){float a=pow(vU,2.2)*(1.0-abs(vV)*mix(1.0,0.4,vU))*uA;gl_FragColor=vec4(vec3(0.9,0.94,1.0)*a+vec3(1.0)*smoothstep(0.93,1.0,vU)*uA*0.6,1.0);}' }));
+    fragmentShader: 'uniform float uA;uniform float uP;uniform float uL;varying float vU;varying float vV;void main(){float x=(1.0-vU)*uL;float rc=length(vec2(max(0.0,1.0-x),vV));float cap=smoothstep(1.0,0.55,rc);float a1=pow(vU,2.2)*(1.0-abs(vV)*mix(1.0,0.4,vU))*cap;float a2=smoothstep(0.0,0.3,vU)*smoothstep(1.0,0.75,vU)*pow(1.0-abs(vV),1.6)*0.55;float a=mix(a1,a2,uP)*uA;float hg=exp(-((x-1.0)*(x-1.0)+vV*vV)*2.2)*cap;vec3 c=mix(vec3(0.9,0.94,1.0),vec3(0.62,0.78,1.0),uP);gl_FragColor=vec4(c*a+vec3(1.0)*hg*uA*0.7*(1.0-uP),1.0);}' }));      // 앞쪽은 둥근 머리(지름 = 선 굵기)로 닫고, 머리 가운데가 가장 밝다
   m.frustumCulled = false; m.renderOrder = -8.5; m.visible = false; scene.add(m); SH.push({ m, t: 0, life: 1, dir: new THREE.Vector3(), mv: new THREE.Vector3(), len: 20, w: 0.6 });
 }
-function shoot(n = 1) {
+function shoot(n = 1, burst = 0) {      // burst: 이 시간(초) 동안 앞쪽에 몰아서 쏟아진다
   camera.getWorldDirection(shF); const yaw0 = Math.atan2(shF.x, -shF.z), el0 = Math.asin(clamp(shF.y, -1, 1)), vh = rad(camera.fov / 2), hh = Math.atan(Math.tan(vh) * camera.aspect);
   for (let k = 0; k < n; k++) {
     const sh = SH.find(o => !o.m.visible); if (!sh) return;
@@ -716,7 +716,7 @@ function shoot(n = 1) {
     sh.dir.set(Math.sin(yaw) * Math.cos(el), Math.sin(el), -Math.cos(yaw) * Math.cos(el));
     const side = Math.abs(ox) < hh * 0.25 ? (Math.random() < 0.5 ? -1 : 1) : -Math.sign(ox), tilt = rad(18 + Math.random() * 30);
     shA.set(Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(side * Math.cos(tilt)); shA.y = -Math.sin(tilt); sh.mv.copy(shA).normalize();      // 비스듬히 아래로 떨어진다
-    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; const kind = Math.random(); if (kind < 0.4) { sh.life = 0.32 + Math.random() * 0.2; sh.sp = 1.9 + Math.random() * 0.7; } else if (kind < 0.8) { sh.life = 0.7 + Math.random() * 0.3; sh.sp = 1.0 + Math.random() * 0.3; } else { sh.life = 1.5 + Math.random() * 0.5; sh.sp = 0.45 + Math.random() * 0.2; } sh.t = n > 1 ? -Math.random() * 1.5 : 0; sh.tv = Math.min(1, hh / rad(30)); sh.m.visible = true;      // 빠른 것 40%·보통 40%·느린 것 20%. 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기도 하나하나 다르게. 여러 개면 1.5초 안에 함께 쏟아진다
+    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; const kind = Math.random(); if (kind < 0.4) { sh.life = 0.32 + Math.random() * 0.2; sh.sp = 1.9 + Math.random() * 0.7; } else if (kind < 0.8) { sh.life = 0.7 + Math.random() * 0.3; sh.sp = 1.0 + Math.random() * 0.3; } else { sh.life = 1.5 + Math.random() * 0.5; sh.sp = 0.45 + Math.random() * 0.2; } sh.t = burst ? -burst * Math.pow(Math.random(), 1.8) : n > 1 ? -Math.random() * 1.5 : 0; sh.tv = Math.min(1, hh / rad(30)); sh.persist = Math.random() < 0.2 + sz * 0.15 ? 1 + Math.random() * 1.2 : 0; sh.pT = -1; sh.m.material.uniforms.uP.value = 0; sh.m.visible = true;      // 빠른 것 40%·보통 40%·느린 것 20%. 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기도 하나하나 다르게. 여러 개면 1.5초 안에 함께 쏟아진다
   }
 }
 function shootTick(dt) {
@@ -724,11 +724,18 @@ function shootTick(dt) {
   camera.getWorldPosition(shCam); camera.getWorldDirection(shF);
   for (const sh of SH) {
     if (!sh.m.visible) continue; sh.t += dt; if (sh.t < 0) { sh.m.material.uniforms.uA.value = 0; continue; }
-    const k = sh.t / sh.life; if (k >= 1) { sh.m.visible = false; continue; }
-    const R = 280, head = shP.copy(sh.dir).multiplyScalar(R).addScaledVector(sh.mv, R * 0.16 * (sh.sp || 1) * (sh.tv || 1) * k), tl = sh.len * Math.min(1, k * 3);
-    shA.copy(head).addScaledVector(sh.mv, -tl); shB.copy(sh.mv).cross(shF).normalize().multiplyScalar(sh.w * 0.5);
+    let k = sh.t / sh.life, pf = 0;
+    if (k >= 1) {      // 머리가 사라진 뒤: 잔상이 있는 것만 지나온 궤적을 넓고 흐린 빛줄기로 남겼다가 천천히 지운다
+      if (!sh.persist) { sh.m.visible = false; continue; }
+      if (sh.pT < 0) sh.pT = 0; sh.pT += dt; pf = sh.pT / sh.persist; if (pf >= 1) { sh.m.visible = false; continue; } k = 1;
+    }
+    // 꼬리는 지금까지 실제로 지나온 거리를 넘지 않는다 (처음 생긴 한 점에서 선이 그어지며 나아간다)
+    const R = 280, trav = R * 0.16 * (sh.sp || 1) * (sh.tv || 1) * k, head = shP.copy(sh.dir).multiplyScalar(R).addScaledVector(sh.mv, trav), tl = Math.min(sh.len * Math.min(1, k * 3), trav + 0.01);
+    const hw = sh.w * 0.5 * (1 + 1.2 * pf); shA.copy(head).addScaledVector(sh.mv, -tl); head.addScaledVector(sh.mv, hw); shB.copy(sh.mv).cross(shF).normalize().multiplyScalar(hw); sh.m.material.uniforms.uL.value = (tl + hw) / hw;      // 둥근 머리만큼 앞으로 늘린다
     const a = sh.m.geometry.attributes.position.array, P4 = [shA.clone().sub(shB), shA.clone().add(shB), head.clone().sub(shB), head.clone().add(shB)];
     P4.forEach((v, i) => { v.add(shCam); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; }); sh.m.geometry.attributes.position.needsUpdate = true;
+    const sky = (0.55 + sh.w * 0.6) * clamp((cur.star - 0.5) * 2.5, 0, 1);
+    if (sh.pT >= 0) { sh.m.material.uniforms.uP.value = Math.min(1, pf * 4); sh.m.material.uniforms.uA.value = sky * 0.75 * Math.min(1, pf / 0.18) * Math.pow(1 - pf, 1.4); continue; }      // 머리가 꺼진 직후 빛줄기가 서서히 떠오른다
     sh.m.material.uniforms.uA.value = Math.sin(Math.PI * Math.pow(k, 0.7)) * (0.55 + sh.w * 0.6) * clamp((cur.star - 0.5) * 2.5, 0, 1);
   }
 }
@@ -858,6 +865,14 @@ const SP = {
 };
 const SPEC = {}, QUAD = ['deer', 'raccoon', 'rabbit'], usedSt = new Set();
 let crEv = null, crNext = 6, minCr = 99, forceSp = null;
+// 토끼가 뛸 때 몸 앞쪽(머리·가슴·앞다리)을 들어 올린다: 뒷발로 밀 때 코가 위로 약 24°, 날아가며 수평, 앞발로 내려앉을 때 앞이 살짝 숙여진다
+const RT = [[0, 0], [0.15, 10], [0.3, 24], [0.45, 14], [0.6, -3], [0.75, -9], [0.9, -3], [1, 0]], rtP = new THREE.Vector3(0, 0.12, 0.02), rtQ = new THREE.Quaternion(), rtX = new THREE.Vector3(1, 0, 0);
+let RT_SIGN = 1;
+function rabTilt(d) {
+  const a = d.a.Bound; if (!a.isRunning()) return; const u = ((a.time % d.dur) + d.dur) % d.dur / d.dur; let i = 0; while (i < RT.length - 2 && u > RT[i + 1][0]) i++;
+  const [u0, v0] = RT[i], [u1, v1] = RT[i + 1], f = (u - u0) / (u1 - u0), e = f * f * (3 - 2 * f), th = rad(v0 + (v1 - v0) * e) * RT_SIGN;
+  const r = d.root || (d.root = d.g.getObjectByName('root')); rtQ.setFromAxisAngle(rtX, th); r.quaternion.copy(rtQ); r.position.copy(rtP).applyQuaternion(rtQ).negate().add(rtP);      // 엉덩이 쪽을 축으로 돌린다
+}
 function makeCritter(name, gltf) {
   const clip = n => THREE.AnimationClip.findByName(gltf.animations, n), list = [];
   for (let i = 0; i < 2; i++) {
@@ -931,7 +946,7 @@ function critterTick(dt) {
     if (sp.hopMove) { const hT = d.dur / d.a.Bound.timeScale, n = (ev.t - it.delay) / hT, e = clamp(((n % 1) - 0.14) / 0.66, 0, 1); uu = Math.min(1, (Math.floor(n) + 0.5 * e + 0.5 * e * e * (3 - 2 * e)) * hT / it.dur); }   // 토끼는 공중에 떠 있는 동안에만 앞으로 나간다
     it.c.getPointAt(uu, dP); it.c.getTangentAt(uu, dT);
     const x = dP.x, z = dP.y, ry = Math.atan2(-dT.x, -dT.y);
-    d.g.position.set(x, terrainY(x, z), z); d.g.rotation.y = ry; d.g.visible = true; d.mx.update(dt);
+    d.g.position.set(x, terrainY(x, z), z); d.g.rotation.y = ry; d.g.visible = true; d.mx.update(dt); if (ev.name === 'rabbit') rabTilt(d);
     const h0 = d.hop; d.hop += dt * d.a.Bound.timeScale;
     if (ev.name === 'deer') for (const ph of [0.12, 0.5]) if (h0 % d.dur < d.dur * ph && (d.hop % d.dur >= d.dur * ph || d.hop % d.dur < h0 % d.dur)) deerStep(x, z);      // 사슴 발굽이 눈을 밟는 순간
     if (sp.spray && h0 < d.dur * 0.42 && d.hop >= d.dur * 0.42) { const bx = Math.sin(ry), bz = Math.cos(ry), k = d.g.scale.x; kick(x + bx * 0.45 * k, terrainY(x, z), z + bz * 0.45 * k, 16, bx * 2.2, bz * 2.2, 1.5, 3.2, 1.5); }   // 뒷발로 차고 나갈 때 눈이 뒤로 날린다
@@ -1009,8 +1024,8 @@ function birdTick(dt) {
     owl.next -= dt;
     if (owl.next <= 0 && tName !== 'evening' && tName !== 'night') owl.next = 3;
     if (owl.next <= 0) { const side = Math.random() < 0.5 ? -1 : 1; owl.st = 'fly'; owl.t = 0;
-      const near = view === 'bird' ? 0.45 : 1;      // 버드아이뷰는 화면 위쪽이 가까워서 경로만 앞으로 당긴다 (카메라가 높아 작게 보인다)
-      owl.p0 = new THREE.Vector3(pos.x + side * 30, pos.y + 6.6 + Math.random() * 0.6, pos.z - (18 + Math.random() * 3) * near); owl.p1 = new THREE.Vector3(pos.x - side * 30, pos.y + 7.2 + Math.random() * 0.6, pos.z - (24 + Math.random() * 4) * near);      // 높고 멀리: 실루엣 위주로 보이게 (후방뷰·버드아이뷰 화면 안에 들어오는 높이)
+      const near = view === 'bird' ? 0 : 1;      // 버드아이뷰는 화면 위쪽이 가까워서 경로만 앞으로 당긴다 (카메라가 높아 작게 보인다)
+      owl.p0 = new THREE.Vector3(pos.x + side * 34, pos.y + 12 + Math.random() * 1.0, pos.z - (30 + Math.random() * 3) * near); owl.p1 = new THREE.Vector3(pos.x - side * 34, pos.y + 13 + Math.random() * 1.0, pos.z - (36 + Math.random() * 4) * near);      // 높고 멀리: 실루엣 위주로 보이게 (후방뷰·버드아이뷰 화면 안에 들어오는 높이)
       owl.dur = owl.p0.distanceTo(owl.p1) / 6; owl.g.rotation.y = Math.atan2(-(owl.p1.x - owl.p0.x), -(owl.p1.z - owl.p0.z)); owl.g.visible = true; owl.mx.stopAllAction(); owl.a.Fly.reset().play(); }
   } else {
     owl.t += dt; owl.mx.update(dt); const u = owl.t / owl.dur;
@@ -1377,8 +1392,8 @@ function quoteTick(dt) {
   if (qState === 'idle' && qT > qNext) { qI = nextQuote(); qText.textContent = ''; qName.textContent = QUOTES[qI][1]; qEl.hidden = false; qEl.className = 'quote show'; qState = 'type'; qT = 0; }
   else if (qState === 'type') { const n = Math.min(qStr(qI).length, Math.floor(qT / 0.0625)); if (qText.textContent.length !== n) qText.textContent = qStr(qI).slice(0, n); if (n === qStr(qI).length) { qEl.classList.add('named'); qState = 'hold'; qT = 0; qHold = 7 + Math.random() * 2; } }
   else if (qState === 'hold' && qT > qHold) { wrapWords(qText, qStr(qI), 0, 3.0); wrapWords(qName, QUOTES[qI][1], 0, 3.0); qEl.classList.add('slow'); requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter'))); qState = 'out'; qT = 0; }
-  else if (qState === 'gold' && qT > 3.4) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 45 + Math.random() * 30; }
-  else if (qState === 'out' && qT > 4.8) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 45 + Math.random() * 30; }
+  else if (qState === 'gold' && qT > 3.4) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 25 + Math.random() * 15; }
+  else if (qState === 'out' && qT > 4.8) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 25 + Math.random() * 15; }
 }
 qEl.addEventListener('click', () => {
   if (qState !== 'hold' && qState !== 'type') return;
@@ -1387,7 +1402,7 @@ qEl.addEventListener('click', () => {
   if (!saved.includes(line) && saved.length >= QMAX) {      // 명언집이 꽉 찼으면 담지 않고, 삭제하면 담기도록 기다리게 한다 (명언은 화면에 그대로 둔다)
     qPending = line; showFull(); return;
   }
-  if (cur.star > 0.6 && view === 'rear') shoot(5 + Math.floor(Math.random() * 8));      // 밤에 3인칭 후방·오로라 뷰에서 명언을 누르면 별똥별 5~12개
+  if (cur.star > 0.6 && view === 'rear') shoot(40 + Math.floor(Math.random() * 21), 3);      // 밤에 3인칭 후방·오로라 뷰에서 명언을 누르면 별똥별 40~60개가 3초 동안 쏟아진다 (첫 1초에 가장 많이)
   wrapWords(qText, qStr(qI), 0.9, 1.6); wrapWords(qName, q[1], 0.9, 1.6); qEl.classList.add('named', 'gold'); qState = 'gold'; qT = 0;
   requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter')));
   if (!saved.includes(line)) addSaved(line);
@@ -1503,10 +1518,12 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   window.__walk = {
+    rtSign(v) { RT_SIGN = v; return RT_SIGN; },
     shCheck() {      // 명언을 누른 직후부터 별똥별이 모두 사라질 때까지, 하나하나 화면 안에 보였던 시간 비율 (시험용)
       const rec = SH.map(() => [0, 0]), v = new THREE.Vector3(); let launched = SH.filter(o => o.m.visible).length;
-      for (let i = 0; i < 80; i++) { shootTick(0.05); SH.forEach((o, k) => { if (!o.m.visible || o.t < 0) return; const a = o.m.geometry.attributes.position.array; v.set((a[6] + a[9]) / 2, (a[7] + a[10]) / 2, (a[8] + a[11]) / 2).project(camera); rec[k][0]++; if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) rec[k][1]++; }); }
-      const used = rec.filter(r => r[0] > 0); const spd = SH.filter((o, k) => rec[k][0] > 0).map(o => Math.round(0.16 * (o.sp || 1) * (o.tv || 1) / o.life * 57.3)); return { launched, degPerSec: spd, shown: used.filter(r => r[1] / r[0] > 0.5).length, frac: used.map(r => +(r[1] / r[0]).toFixed(2)) };
+      let back = 0, pers = 0; const w0 = new THREE.Vector3(), cw = new THREE.Vector3();
+      for (let i = 0; i < 180; i++) { shootTick(0.05); camera.getWorldPosition(cw); SH.forEach((o, k) => { if (!o.m.visible || o.t < 0) return; const a = o.m.geometry.attributes.position.array; w0.set((a[0] + a[3]) / 2, (a[1] + a[4]) / 2, (a[2] + a[5]) / 2).sub(cw).sub(shP.copy(o.dir).multiplyScalar(280)); back = Math.min(back, w0.dot(o.mv)); if (o.pT > 0) pers++; v.set((a[6] + a[9]) / 2, (a[7] + a[10]) / 2, (a[8] + a[11]) / 2).project(camera); rec[k][0]++; if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) rec[k][1]++; }); }
+      const used = rec.filter(r => r[0] > 0); const spd = SH.filter((o, k) => rec[k][0] > 0).map(o => Math.round(0.16 * (o.sp || 1) * (o.tv || 1) / o.life * 57.3)); return { launched, tailBehindStart: +back.toFixed(3), persistFrames: pers, withTrain: SH.filter(o => o.persist && rec[SH.indexOf(o)][0] > 0).length, degPerSec: spd.length, shown: used.filter(r => r[1] / r[0] > 0.5).length, frac: used.map(r => +(r[1] / r[0]).toFixed(2)) };
     },
     crPos() { return crEv ? crEv.L.map(d => [d.g.position.x, d.g.position.z, d.mx ? d.mx.time : 0]) : null; },
     eaglePos() { return eagle.on ? [eagle.g.position.x, eagle.g.position.z, eagle.t] : null; },
@@ -1563,7 +1580,7 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
     clipDump(name, clip) { const c = SPEC[name][0].a[clip].getClip(), o = {}; for (const t of c.tracks) { if (t.name.endsWith('.scale')) continue; const n = t.getValueSize(), v = t.values, rows = []; for (let i = 0; i < t.times.length; i++) rows.push([+t.times[i].toFixed(3), ...Array.from(v.slice(i * n, i * n + n), x => +x.toFixed(3))]); o[t.name] = rows; } return o; },
     critPose(name, clip, t, side = 1) {      // 동물을 인물 앞 길 위에 옆모습으로 세워 한 장면을 그린다 (시험용)
       const d = SPEC[name][0]; d.g.visible = true; walker.visible = false; const z = pos.z - (name === 'deer' ? 4.5 : 2.4), x = pathX(z); d.g.position.set(x, terrainY(x, z), z); d.g.rotation.y = side * Math.PI / 2;
-      d.mx.stopAllAction(); const a = d.a[clip]; a.reset().play(); a.timeScale = 1; d.mx.setTime(t); world(0, true); renderer.render(scene, camera); return 1; },
+      d.mx.stopAllAction(); const a = d.a[clip]; a.reset().play(); a.timeScale = 1; d.mx.setTime(t); if (name === 'rabbit' && clip === 'Bound') rabTilt(d); world(0, true); renderer.render(scene, camera); return 1; },
     snd() { return sndLog; },
     stream() { const k0 = Math.floor(-pos.z / SK), o = []; for (let k = k0; k < k0 + 8; k++) { const st = streamOf(k); if (st) o.push([k, +st.cx.toFixed(1), +st.cz.toFixed(1), +st.r.toFixed(2), +(st.cx - pathX(st.cz)).toFixed(1)]); } return o; },
     quotes(list) { saved = list; renderSaved(); openSaved(true); gate.classList.remove('on'); hud.hidden = false; qbtn.hidden = false; document.getElementById('uibtn').hidden = false; return qlist.children.length; },
