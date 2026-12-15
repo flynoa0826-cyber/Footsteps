@@ -109,19 +109,18 @@ body.idle .hud,body.idle .ver,body.idle .fps,body.idle .qbtn,body.idle .qpanel{o
 .ic{position:relative}.ic[aria-expanded="true"]{box-shadow:none}
 .ic[aria-expanded="true"]::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
 /* 모바일 기기(터치 전용)에서만: 버튼 한 줄 */
-html.mob body{--s:clamp(32px,calc((100vw - 104px) / 8),44px);--c:calc(var(--s) + 10px);--x:calc((100vw - 8 * var(--s) - 72px) / 2);--bb:max(20px,env(safe-area-inset-bottom))}
+html.mob body{--s:clamp(32px,calc((100vw - 84px) / 7),44px);--c:calc(var(--s) + 10px);--x:calc((100vw - 7 * var(--s) - 52px) / 2);--bb:max(20px,env(safe-area-inset-bottom))}
 html.mob .bar{padding:4px;gap:2px}
 html.mob .bars{gap:8px}
 html.mob .ic{width:var(--s);height:var(--s)}
 html.mob .ic svg{width:calc(var(--s) * .6);height:calc(var(--s) * .6)}
 html.mob .qbtn{width:var(--c);height:var(--c)}
 html.mob .qbtn svg{width:calc(var(--s) * .55);height:calc(var(--s) * .55)}
-html.mob #uibtn,html.mob #qbtn{bottom:var(--bb)}
-html.mob #uibtn{left:var(--x)}
-html.mob #qbtn{left:calc(var(--x) + var(--c) + 8px)}
-html.mob .hud{left:calc(var(--x) + 2 * var(--c) + 16px);right:auto;transform:none;bottom:var(--bb);max-width:none}
-html.mob .hud .pop{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bb) + var(--c) + 10px)}
-html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + var(--c) + 10px);max-height:52vh}
+html.mob #uibtn{bottom:var(--bb);left:var(--x)}
+html.mob #qbtn{left:var(--x);bottom:calc(var(--bb) + var(--c) + 8px)}
+html.mob .hud{left:calc(var(--x) + var(--c) + 8px);right:auto;transform:none;bottom:var(--bb);max-width:none}
+html.mob .hud .pop{position:fixed;left:calc(var(--x) + var(--c) + 8px);right:auto;transform:none;max-width:calc(100vw - var(--x) - var(--c) - 24px);bottom:calc(var(--bb) + var(--c) + 10px)}
+html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + 3 * var(--c) + 26px);max-height:min(52vh,calc(100vh - var(--bb) - 3 * var(--c) - 110px))}
 .qbtn::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:5px;box-sizing:border-box;background:conic-gradient(rgba(255,255,255,.14) 0deg,rgba(255,255,255,.14) 120deg,rgba(60,110,255,.55) 190deg,#3d6bff 245deg,#a35cff 295deg,#ff7ad9 325deg,#fff 352deg,rgba(255,255,255,.14) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;pointer-events:none;transition:opacity .6s}
 .qbtn.holo{border-color:transparent}
 .qbtn.holo::before{opacity:1;animation:holoSpin .8s linear infinite,holoHue 1.6s ease-in-out infinite}
@@ -167,7 +166,7 @@ body.qshow #qpanel:not([hidden]){display:flex}
 @media (max-width:560px){.vpost .q{font-size:17px}.vpost .eb{font-size:12px;margin-bottom:10px}.vpost .vf{margin-top:10px}}
 #gbbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 116px)}
 @media (max-width:560px){#gbbtn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}
-html.mob #gbbtn{left:calc(var(--x) + var(--c) + 8px);bottom:calc(var(--bb) + var(--c) + 12px)}
+html.mob #gbbtn{left:var(--x);bottom:calc(var(--bb) + 2 * var(--c) + 16px)}
 body.noui #gbbtn{display:none}
 body.idle #gbbtn{opacity:0;pointer-events:none}
 body.qshow #gbbtn,body.gbopen #gbbtn{visibility:hidden}
@@ -176,14 +175,14 @@ body.qshow #gbbtn,body.gbopen #gbbtn{visibility:hidden}
 .gbov.on{opacity:1}
 .gbcard{position:relative;width:520px;max-width:calc(100% - 32px);max-height:calc(100% - 40px);overflow:auto;box-sizing:border-box;padding:40px;border-radius:24px;color:#fff;font-family:"Pretendard Variable",Pretendard,sans-serif;
   background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(178,173,242,.04)),rgba(10,8,30,var(--gbtint,0));
-  -webkit-backdrop-filter:blur(2px) saturate(1.6) brightness(var(--gbbr,1.04));backdrop-filter:blur(2px) saturate(1.6) brightness(var(--gbbr,1.04));
-  box-shadow:inset 0 1px 2px rgba(255,255,255,.22),inset 0 0 24px rgba(255,255,255,.08),0 24px 64px rgba(2,0,15,.4);
+  -webkit-backdrop-filter:blur(var(--gbblur,2px)) saturate(1.4) brightness(var(--gbbr,1.04));backdrop-filter:blur(var(--gbblur,2px)) saturate(1.4) brightness(var(--gbbr,1.04));
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.4),inset 0 22px 34px -20px rgba(255,255,255,.26),inset 0 -26px 38px -22px rgba(8,6,28,.42),inset 0 0 24px rgba(255,255,255,.08),0 24px 64px rgba(2,0,15,.4);
   transform:translateY(16px) scale(.98) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
 .gbcard::-webkit-scrollbar{display:none}
 .gbov.on .gbcard{transform:translateY(0) scale(1) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .gbov.tilt .gbcard{transition:transform .25s ease-out}
-.gbcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.12) 45%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.gbcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,15%) var(--gy,0%),rgba(255,255,255,.16),rgba(255,255,255,0) 60%);transition:background-position .2s}
+.gbcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 35%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.32));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.gbcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(520px circle at var(--gx,15%) var(--gy,0%),rgba(255,255,255,.2),rgba(255,255,255,0) 60%);transition:background-position .2s}
 .gbcard > *{position:relative;z-index:1}
 .gbx{position:absolute;right:30px;top:30px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
 .gbx:hover{background:rgba(255,255,255,.14)}
@@ -301,7 +300,7 @@ body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
   </div>
 </div>
 <button class="qbtn" id="qbtn" hidden aria-label="명언 모음" aria-expanded="false" aria-controls="qpanel"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m275-287 67-115q-5 1-11 1.5t-11 .5q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 21-5.5 41T458-480L329-255q-4 8-11.5 11.5T302-240q-18 0-27-15.5t0-31.5Zm360 0 67-115q-5 1-11 1.5t-11 .5q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 21-5.5 41T818-480L689-255q-4 8-11.5 11.5T662-240q-18 0-27-15.5t0-31.5Z"/></svg><span class="n" id="qcnt" hidden>0</span></button>
-<button class="qbtn" id="uibtn" hidden aria-label="화면의 버튼 숨기기" aria-pressed="false"><svg viewBox="0 -960 960 960" aria-hidden="true"><path id="uiIc" d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></svg></button>
+<button class="qbtn" id="uibtn" hidden aria-label="화면의 버튼 숨기기" aria-pressed="false"><svg viewBox="0 -960 960 960" aria-hidden="true"><path id="uiIc" d="M120-240v-60h520v60H120Zm678-52L609-481l188-188 43 43-145 145 146 146-43 43ZM120-452v-60h400v60H120Zm0-208v-60h520v60H120Z"/></svg></button>
 <button class="qbtn" id="gbbtn" hidden aria-label="방명록 남기기" aria-haspopup="dialog"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-400h123l199.08-200q8.96-9 13.44-20.5Q580-632 580-643t-4-22q-4-11-13-20l-36.8-37.19Q517-731 506-735.5t-23-4.5q-11 0-22 4t-20.04 13L240-523v123Zm280-243-37-37 37 37ZM300-460v-38l102-101 19 18 18 19-101 102h-38Zm121-121 18 19-37-37 19 18Zm14 181h285v-60H495l-60 60ZM80-80v-740q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240L80-80Zm134-220h606v-520H140v600l74-80Zm-74 0v-520 520Z"/></svg></button>
 <div class="gbov" id="gbov" hidden>
   <form class="gbcard" id="gbcard" role="dialog" aria-modal="true" aria-labelledby="gbtitle" novalidate>
@@ -1473,7 +1472,7 @@ let popOpen = null;
 function placePop() {      // 옵션창을 누른 아이콘의 가로 중앙에 맞춘다 (화면 밖으로 나가지 않게)
   const q = POPS.find(x => x[1] === popOpen); if (!q) return; const pe = document.getElementById(q[1]), be = document.getElementById(q[0]); pe.style.transform = 'none';
   const pr = pe.getBoundingClientRect(), br = be.getBoundingClientRect(); let dx = br.left + br.width / 2 - (pr.left + pr.width / 2);
-  const lm = innerWidth <= 560 && !MOB ? 70 : 8;      // PC 좁은 창에서는 왼쪽 아래 버튼을 가리지 않게
+  const lm = MOB ? document.getElementById('uibtn').getBoundingClientRect().right + 8 : innerWidth <= 560 ? 70 : 8;      // 왼쪽 세로 버튼 줄을 가리지 않게
   dx = Math.min(innerWidth - 8 - pr.right, dx); dx = Math.max(lm - pr.left, dx); pe.style.transform = 'translateX(' + dx.toFixed(1) + 'px)';
 }
 function openPop(id) { popOpen = id; if (id && !qpanel.hidden) openSaved(false); POPS.forEach(([b, p]) => { const on = p === id; document.getElementById(p).hidden = !on; document.getElementById(b).setAttribute('aria-expanded', String(on)); }); placePop(); }
@@ -1690,7 +1689,7 @@ const GB_REFRACT = !!(navigator.userAgentData && navigator.userAgentData.brands.
 function gbGlassMap(el) {
   if (!GB_REFRACT) return;
   const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (w < 10 || h < 10) return;
-  const cs = getComputedStyle(el), rad = parseFloat(cs.borderTopLeftRadius) || 24, band = Math.min(56, Math.min(w, h) * 0.18), flatB = parseFloat(cs.borderBottomLeftRadius) === 0;
+  const cs = getComputedStyle(el), rad = parseFloat(cs.borderTopLeftRadius) || 24, band = Math.min(110, Math.min(w, h) * 0.3), flatB = parseFloat(cs.borderBottomLeftRadius) === 0;
   const sc = 0.5, cw = Math.ceil(w * sc), ch = Math.ceil(h * sc), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
   const ctx = cv.getContext('2d'), img = ctx.createImageData(cw, ch), d = img.data;
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
@@ -1698,7 +1697,7 @@ function gbGlassMap(el) {
     const H = flatB ? h + band * 3 : h;      // 아래가 화면 끝에 붙은 시트는 아래 가장자리를 휘게 하지 않는다
     const qx = Math.abs(x - w / 2) - (w / 2 - rad), qy = Math.abs(y - H / 2) - (H / 2 - rad);
     const ox = Math.max(qx, 0), oy = Math.max(qy, 0), sdf = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rad;      // 안쪽은 음수
-    const dist = -sdf, t = Math.max(0, 1 - dist / band), k = t * t * (3 - 2 * t);      // 가장자리일수록 1
+    const dist = -sdf, t = Math.max(0, 1 - dist / band), k = Math.pow(t, 2.2);      // 볼록 렌즈처럼 가운데는 거의 그대로, 가장자리로 갈수록 급하게 휜다
     let nx = 0, ny = 0;
     if (ox > 0 || oy > 0) { const L = Math.hypot(ox, oy) || 1; nx = Math.sign(x - w / 2) * ox / L; ny = Math.sign(y - H / 2) * oy / L; }
     else if (qx > qy) nx = Math.sign(x - w / 2); else ny = Math.sign(y - H / 2);
@@ -1711,21 +1710,22 @@ function gbGlassMap(el) {
   const url = cv.toDataURL();
   svg.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
     <feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
-    <feDisplacementMap in="SourceGraphic" in2="m" scale="-70" xChannelSelector="R" yChannelSelector="G" result="r"/>
-    <feDisplacementMap in="SourceGraphic" in2="m" scale="-58" xChannelSelector="R" yChannelSelector="G" result="g"/>
-    <feDisplacementMap in="SourceGraphic" in2="m" scale="-46" xChannelSelector="R" yChannelSelector="G" result="b"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-112" xChannelSelector="R" yChannelSelector="G" result="r"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-98" xChannelSelector="R" yChannelSelector="G" result="g"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-84" xChannelSelector="R" yChannelSelector="G" result="b"/>
     <feColorMatrix in="r" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rr"/>
     <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gg"/>
     <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bb"/>
     <feBlend in="rr" in2="gg" mode="screen" result="rg"/><feBlend in="rg" in2="bb" mode="screen"/>
   </filter>`);
-  const br = el.style.getPropertyValue('--gbbr') || getComputedStyle(el).getPropertyValue('--gbbr') || '1.04';
-  const v = `url(#${id}) blur(2px) saturate(1.6) brightness(${br.trim() || 1.04})`;
+  const br = el.style.getPropertyValue('--gbbr') || getComputedStyle(el).getPropertyValue('--gbbr') || '1.04', bl = (el.style.getPropertyValue('--gbblur') || '2px').trim();
+  const v = `url(#${id}) blur(${bl}) saturate(1.4) brightness(${br.trim() || 1.04})`;
   el.style.backdropFilter = v; el.style.webkitBackdropFilter = v;
 }
 function setTone() {      // 밝은 낮 장면에서도 글자가 잘 읽히도록 유리 색을 조금 짙게
-  const day = !(cur && cur.lamp > 0.5); document.body.classList.toggle('gbday', day);
-  gbov.style.setProperty('--gbdim', day ? '.18' : '.22'); gbcard.style.setProperty('--gbtint', day ? '.12' : '0'); gbcard.style.setProperty('--gbbr', day ? '.62' : '1.04');
+  const day = !(cur && cur.lamp > 0.5), aurV = document.body.classList.contains('aur');      // 낮 장면·오로라처럼 뒤가 밝으면 유리 너머를 어둡게 해서 글자를 살린다
+  document.body.classList.toggle('gbday', day || aurV);
+  gbov.style.setProperty('--gbdim', aurV ? '.3' : day ? '.18' : '.22'); gbcard.style.setProperty('--gbtint', aurV ? '.22' : day ? '.12' : '0'); gbcard.style.setProperty('--gbbr', aurV ? '.5' : day ? '.62' : '1.04'); gbcard.style.setProperty('--gbblur', aurV ? '8px' : '2px');
 }
 function setEye(show) { gbP.type = show ? 'text' : 'password'; const b = document.getElementById('gbeye'); b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기'); document.getElementById('gbeyeP').setAttribute('d', show ? IC_EYE_OFF : IC_EYE); }
 document.getElementById('gbeye').addEventListener('click', () => setEye(gbP.type === 'password'));
@@ -1833,7 +1833,7 @@ document.getElementById('c').addEventListener('pointerdown', () => openSaved(fal
 renderSaved();
 
 const uibtn = document.getElementById('uibtn');      // 화면의 모든 버튼을 숨기거나 다시 보이게 한다
-uibtn.addEventListener('click', () => { const off = document.body.classList.toggle('noui'); uibtn.setAttribute('aria-pressed', String(off)); uibtn.setAttribute('aria-label', off ? '화면의 버튼 보이기' : '화면의 버튼 숨기기'); document.getElementById('uiIc').setAttribute('d', off ? 'M686-450H190q-13 0-21.5-8.5T160-480q0-13 8.5-21.5T190-510h496L459-737q-9-9-9-21t9-21q9-9 21-9t21 9l278 278q5 5 7 10t2 11q0 6-2 11t-7 10L501-181q-9 9-21 9t-21-9q-9-9-9-21t9-21l227-227Z' : 'm274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z'); if (off) { openSaved(false); openVol(false); } });
+uibtn.addEventListener('click', () => { const off = document.body.classList.toggle('noui'); uibtn.setAttribute('aria-pressed', String(off)); uibtn.setAttribute('aria-label', off ? '화면의 버튼 보이기' : '화면의 버튼 숨기기'); document.getElementById('uiIc').setAttribute('d', off ? 'M120-240v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z' : 'M120-240v-60h520v60H120Zm678-52L609-481l188-188 43 43-145 145 146 146-43 43ZM120-452v-60h400v60H120Zm0-208v-60h520v60H120Z'); if (off) { openSaved(false); openVol(false); } });
 
 /* ---------- 버튼 ---------- */
 document.querySelectorAll('.seg button[data-t]').forEach(b => b.addEventListener('click', () => { setAur(false); setTarget(b.dataset.t); }));
