@@ -323,7 +323,7 @@ body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
 <div class="vig"></div>
 <div class="ver"><svg class="bmk" viewBox="0 0 1000 1000" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="70.5"><circle cx="500" cy="500" r="456.25"/><circle cx="500" cy="500" r="316.75"/></g><g fill="currentColor"><circle cx="500" cy="500" r="161"/><rect x="590.5" y="40" width="70.5" height="460"/><rect x="339" y="500" width="70.5" height="460"/></g></svg><span class="bnm">Healing Sound</span></div>
 <div class="fps" id="fps" aria-hidden="true">— FPS</div>
-<p class="copy" id="copy">© 2026 Flynoa. All rights reserved. · V0.20</p>
+<p class="copy" id="copy">© 2026 Flynoa. All rights reserved. · V 0.20</p>
 <button class="quote" id="quote" hidden aria-label="명언 복사"><span class="q" id="qText"></span><span class="a" id="qName"></span></button>
 <div class="quote vpost" id="vpost" hidden><span class="eb"><i></i>방문자가 남긴 글<i></i></span><span class="q" id="vText"></span><span class="vf"><span id="vAuth"></span><button type="button" class="vlike" id="vLike" aria-pressed="false" aria-label="좋아요"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M458.19-144Q447-148 439-156l-53-49Q262-320 171-424.5T80-643q0-90.15 60.5-150.58Q201-854 290-854q51 0 101 24.5t89 80.5q44-56 91-80.5t99-24.5q89 0 149.5 60.42Q880-733.15 880-643q0 114-91 218.5T574-205l-53 49q-8.25 8.38-19.12 12.19Q491-140 480.19-140q-10.8 0-22-4ZM454-683q-27-49-71-80t-93-31q-66 0-108 42.5t-42 108.93q0 57.57 38.88 121.22 38.88 63.66 93 123.5Q326-338 384-286.5q58 51.5 96 86.5 38-34 96-86t112-112.5q54-60.5 93-124.19T820-643q0-66-42.5-108.5T670-794q-50 0-93.5 30.5T504-683q-5 8-11 11.5t-14 3.5q-8 0-14.5-3.5T454-683Zm26 186Z"/></svg><span id="vLikeN">0</span></button><button type="button" class="vrep" id="vRep" aria-label="이 글 신고"></button></span></div>
 <div class="hud" id="hud" hidden>
@@ -1627,7 +1627,7 @@ function makeMusic() {
     musBuf = out; musMaking = false; musSync();
   }).catch(() => { musMaking = false; });
 }
-const BGM_URL = './aurora_bgm.mp3', BGM_GAIN = 0.2; let bgmEl = null, bgmStopT = 0;      // 오로라 뷰 BGM (Cinematic Documentary — lexin_music). 기존 곡과 체감 음량(LUFS)을 맞춘 값
+const BGM_URL = './aurora_space.mp3', BGM_GAIN = 0.29; let bgmEl = null, bgmStopT = 0;      // 오로라 뷰 BGM (Space — leberch, 2:40). 원본 -14.4 LUFS라 이전 곡(-11.1 LUFS, 0.2)과 같은 크기로 들리게 0.29
 // 조금씩 받기: 256KB(약 8초)씩 구간을 받아 이어 붙이고, 앞으로 20초 분량이 남아 있으면 더 받지 않는다. 끝까지 받으면 처음부터 다시 받아 이어 붙여 반복한다.
 // MediaSource를 쓸 수 없는 브라우저는 재생하면서 받는 일반 재생으로 대신한다.
 const BGM_CHUNK = 262144, BGM_AHEAD = 20, BGM_KEEP = 30; const bgm = { ms: null, sb: null, pos: 0, size: 0, busy: false, on: false };
