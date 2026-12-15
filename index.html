@@ -25,7 +25,7 @@ body.aur .bk{display:none}body.aur .bkA{display:block}
 @media (min-width:561px){body.aur .quote{left:68%;max-width:min(520px,calc(64% - 20px))}}
 .glow{position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.75}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(40,34,70,0) 58%,rgba(40,34,70,.2) 100%)}
-.ver{position:fixed;left:16px;top:16px;font-size:14px;font-weight:600;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ver{position:fixed;left:16px;top:14px;display:flex;align-items:center;gap:10px;color:var(--qc,#16142a);pointer-events:none}.ver .bmk{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px var(--qs,rgba(255,255,255,.95)))}.ver .bnm{font-family:"Inknut Antiqua",Georgia,serif;font-weight:700;font-size:21px;line-height:30px;letter-spacing:-.005em;white-space:nowrap;text-shadow:0 0 10px var(--qs,rgba(255,255,255,.95)),0 0 22px var(--qs,rgba(255,255,255,.95))}@media (max-width:560px){.ver{gap:8px}.ver .bmk{width:26px;height:26px}.ver .bnm{font-size:18px;line-height:26px}}
 .hud{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 24px)}
 .hud[hidden]{display:none}
 .quote{position:fixed;left:50%;top:12.6vh;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 40px));margin:0;padding:0;border:0;background:none;font-family:"Inknut Antiqua",Georgia,serif;color:var(--qc,#16142a);text-shadow:0 0 10px var(--qs,rgba(255,255,255,.95)),0 0 22px var(--qs,rgba(255,255,255,.95));text-align:center;cursor:pointer;opacity:0;transition:opacity 1.2s,filter 1.2s,color .5s,text-shadow .5s}
@@ -134,8 +134,8 @@ html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + 3 * v
 .copy{position:fixed;right:16px;bottom:10px;margin:0;font-size:12px;line-height:16px;letter-spacing:-.005em;font-weight:500;color:var(--qc,#16142a);opacity:.62;text-shadow:0 0 6px var(--qs,rgba(255,255,255,.95));pointer-events:none;user-select:none;transition:opacity .8s}
 html.mob .copy{left:0;right:0;text-align:center;font-size:10.5px;line-height:13px;bottom:max(3px,calc(var(--bb) - 16px))}
 @media (max-width:900px){html:not(.mob) .copy{left:0;right:0;text-align:center;bottom:3px;font-size:11px}}
-body.idle .copy{opacity:0}
-body.noui .copy{display:none}
+
+
 body.qpeek #qbtn{display:flex;opacity:1;pointer-events:auto;animation:qpeekIn .3s ease-out}
 body.qpeek.qpeekout #qbtn{animation:qpeekOut .6s ease-in forwards}
 @keyframes qpeekIn{from{opacity:0}to{opacity:1}}
@@ -321,9 +321,9 @@ body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
 <div class="bk bk1"></div><div class="bk bk2"></div><div class="bk bk3"></div><div class="bkA"></div><div class="bkA bkA2"></div>
 <div class="glow" id="glow"></div>
 <div class="vig"></div>
-<div class="ver">WalkSound V0.20</div>
+<div class="ver"><svg class="bmk" viewBox="0 0 1000 1000" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="70.5"><circle cx="500" cy="500" r="456.25"/><circle cx="500" cy="500" r="316.75"/></g><g fill="currentColor"><circle cx="500" cy="500" r="161"/><rect x="590.5" y="40" width="70.5" height="460"/><rect x="339" y="500" width="70.5" height="460"/></g></svg><span class="bnm">Healing Sound</span></div>
 <div class="fps" id="fps" aria-hidden="true">— FPS</div>
-<p class="copy" id="copy">© 2026 Flynoa. All rights reserved.</p>
+<p class="copy" id="copy">© 2026 Flynoa. All rights reserved. · V0.20</p>
 <button class="quote" id="quote" hidden aria-label="명언 복사"><span class="q" id="qText"></span><span class="a" id="qName"></span></button>
 <div class="quote vpost" id="vpost" hidden><span class="eb"><i></i>방문자가 남긴 글<i></i></span><span class="q" id="vText"></span><span class="vf"><span id="vAuth"></span><button type="button" class="vlike" id="vLike" aria-pressed="false" aria-label="좋아요"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M458.19-144Q447-148 439-156l-53-49Q262-320 171-424.5T80-643q0-90.15 60.5-150.58Q201-854 290-854q51 0 101 24.5t89 80.5q44-56 91-80.5t99-24.5q89 0 149.5 60.42Q880-733.15 880-643q0 114-91 218.5T574-205l-53 49q-8.25 8.38-19.12 12.19Q491-140 480.19-140q-10.8 0-22-4ZM454-683q-27-49-71-80t-93-31q-66 0-108 42.5t-42 108.93q0 57.57 38.88 121.22 38.88 63.66 93 123.5Q326-338 384-286.5q58 51.5 96 86.5 38-34 96-86t112-112.5q54-60.5 93-124.19T820-643q0-66-42.5-108.5T670-794q-50 0-93.5 30.5T504-683q-5 8-11 11.5t-14 3.5q-8 0-14.5-3.5T454-683Zm26 186Z"/></svg><span id="vLikeN">0</span></button><button type="button" class="vrep" id="vRep" aria-label="이 글 신고"></button></span></div>
 <div class="hud" id="hud" hidden>
@@ -770,7 +770,7 @@ function applyLook(k) {
   shU.uCol.value.copy(cur.shade).multiplyScalar(0.86); wU.uDeep.value.set('#3f7896').lerp(cur.shade, 0.22).multiplyScalar(0.78 - 0.3 * cur.lamp); wU.uLight.value.copy(cur.lit); wU.uIce.value.copy(cur.lit).lerp(cur.shade, 0.3); flU.uCol.value.copy(cur.lit).lerp(cW, 0.7); flU.uHz.value.copy(cur.haze); pfU.uCol.value.copy(cur.lit).lerp(cW, 0.5);
   cTmp.copy(cur.lit).lerp(cW, 0.3);
   const gx = clamp(50 + sunDir.x * 70, -10, 110), gy = clamp(40 + sunDir.z * 70, -20, 110);
-  qEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); qEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); copyEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); { const ve = document.getElementById('vpost'); if (ve) { ve.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); ve.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); } } copyEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)');
+  qEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); qEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); copyEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); { const ve = document.getElementById('vpost'); if (ve) { ve.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); ve.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); } } copyEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); { const be = document.querySelector('.ver'); if (be) { be.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); be.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); } }      // 로고·서비스명도 명언과 같은 색 규칙(밤에는 밝은 글자)
   glow.style.opacity = String(0.75 * (1 - 0.7 * cur.lamp));
   glow.style.background = `radial-gradient(ellipse at ${gx.toFixed(0)}% ${gy.toFixed(0)}%, #${cTmp.getHexString()} 0%, rgba(255,255,255,0) 62%)`;
 }
