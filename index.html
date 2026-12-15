@@ -40,7 +40,7 @@ body.aur .bk{display:none}body.aur .bkA{display:block}
 .quote.slow .w{transition-duration:1.5s}
 .quote.gold{color:#c8962a;text-shadow:0 0 14px rgba(255,214,120,.95),0 0 3px rgba(255,236,170,.9);animation:gl .9s ease-in-out 2}
 @keyframes gl{50%{text-shadow:0 0 26px rgba(255,226,140,1),0 0 6px #fff6c8}}
-@media (max-width:560px){.quote .q{font-size:15px}.quote .a{font-size:17px;padding-right:8px}}
+@media (max-width:560px){.quote .q{font-size:15px;text-wrap:balance}.quote .a{font-size:17px;padding-right:8px}}
 .qbtn{position:fixed;left:16px;bottom:max(20px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer}
 .qbtn[hidden],.qpanel[hidden]{display:none}
 .qbtn svg,.qpanel svg{width:22px;height:22px;fill:currentColor;display:block}
@@ -122,6 +122,36 @@ html.mob #qbtn{left:calc(var(--x) + var(--c) + 8px)}
 html.mob .hud{left:calc(var(--x) + 2 * var(--c) + 16px);right:auto;transform:none;bottom:var(--bb);max-width:none}
 html.mob .hud .pop{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bb) + var(--c) + 10px)}
 html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + var(--c) + 10px);max-height:52vh}
+.qbtn::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:5px;box-sizing:border-box;background:conic-gradient(rgba(255,255,255,.14) 0deg,rgba(255,255,255,.14) 120deg,rgba(60,110,255,.55) 190deg,#3d6bff 245deg,#a35cff 295deg,#ff7ad9 325deg,#fff 352deg,rgba(255,255,255,.14) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;pointer-events:none;transition:opacity .6s}
+.qbtn.holo{border-color:transparent}
+.qbtn.holo::before{opacity:1;animation:holoSpin .8s linear infinite,holoHue 1.6s ease-in-out infinite}
+@keyframes holoSpin{to{transform:rotate(360deg)}}
+@keyframes holoHue{0%,100%{filter:hue-rotate(0deg) drop-shadow(0 0 4px rgba(120,140,255,.95))}50%{filter:hue-rotate(-55deg) drop-shadow(0 0 6px rgba(110,200,255,.9))}}
+.copy{position:fixed;right:16px;bottom:10px;margin:0;font-size:12px;line-height:16px;letter-spacing:-.005em;font-weight:500;color:var(--qc,#16142a);opacity:.62;text-shadow:0 0 6px var(--qs,rgba(255,255,255,.95));pointer-events:none;user-select:none;transition:opacity .8s}
+html.mob .copy{left:0;right:0;text-align:center;font-size:10.5px;line-height:13px;bottom:max(3px,calc(var(--bb) - 16px))}
+@media (max-width:900px){html:not(.mob) .copy{left:0;right:0;text-align:center;bottom:3px;font-size:11px}}
+body.idle .copy{opacity:0}
+body.noui .copy{display:none}
+body.qpeek #qbtn{display:flex;opacity:1;pointer-events:auto;animation:qpeekIn .3s ease-out}
+body.qpeek.qpeekout #qbtn{animation:qpeekOut .6s ease-in forwards}
+@keyframes qpeekIn{from{opacity:0}to{opacity:1}}
+@keyframes qpeekOut{from{opacity:1}to{opacity:0}}
+.qpanel li{overflow:hidden;max-height:600px;transition:opacity .3s,transform .3s,max-height .35s .12s,padding .35s .12s,border-color .35s}
+.qpanel li.del{opacity:0;transform:translateX(-32px);max-height:0!important;padding-top:0;padding-bottom:0;border-top-color:transparent}
+.qpanel li.add{animation:qAdd .55s cubic-bezier(.2,.8,.2,1),qGlow 1.6s ease-out}
+@keyframes qAdd{from{opacity:0;transform:translateY(-12px);max-height:0;padding-top:0;padding-bottom:0}to{opacity:1;transform:none;max-height:600px}}
+@keyframes qGlow{0%,25%{background:rgba(170,150,255,.32)}100%{background:rgba(170,150,255,0)}}
+.qpanel .acts{flex:none;display:flex;gap:6px}
+.qpanel .cnt{display:inline-block}
+.bump{animation:qBump .45s ease-out}
+@keyframes qBump{35%{transform:scale(1.28)}}
+.qnote{margin:0 12px 12px;padding:12px 14px;border-radius:12px;background:rgba(255,214,102,.13);border:1px solid rgba(255,214,102,.6);color:#fff3d1;font-size:14px;line-height:1.55;word-break:keep-all}
+.qnote[hidden]{display:none}
+.qnote p{margin:0}
+.qnote .pq{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,214,102,.3);font-family:"Inknut Antiqua",Georgia,serif;font-size:13px;color:#fff}
+.qnote.shake{animation:qShake .45s}
+@keyframes qShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+body.qshow #qpanel:not([hidden]){display:flex}
 </style>
 </head>
 <body>
@@ -131,6 +161,7 @@ html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + var(-
 <div class="vig"></div>
 <div class="ver">WalkSound V0.20</div>
 <div class="fps" id="fps" aria-hidden="true">— FPS</div>
+<p class="copy" id="copy">© 2026 Flynoa. All rights reserved.</p>
 <button class="quote" id="quote" hidden aria-label="명언 복사"><span class="q" id="qText"></span><span class="a" id="qName"></span></button>
 <div class="hud" id="hud" hidden>
   <div class="seg pop" id="timePop" role="group" aria-label="시간대" hidden>
@@ -160,6 +191,7 @@ html.mob .qpanel{left:16px;width:calc(100% - 32px);bottom:calc(var(--bb) + var(-
 <button class="qbtn" id="uibtn" hidden aria-label="화면의 버튼 숨기기" aria-pressed="false"><svg viewBox="0 -960 960 960" aria-hidden="true"><path id="uiIc" d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></svg></button>
 <section class="qpanel" id="qpanel" hidden aria-label="명언 모음">
   <header><h2>명언 모음</h2><span class="cnt" id="qhead"></span><button class="ib x" id="qclose" aria-label="닫기"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></svg></button></header>
+  <div class="qnote" id="qnote" role="status" hidden><p>명언집에는 최대 10개까지 담을 수 있습니다. 필요 없는 명언을 삭제하시면 선택하신 명언이 담깁니다.</p><p class="pq" id="qnoteQ"></p></div>
   <ul id="qlist"></ul>
   <p class="empty" id="qempty">선택한 명언이 없습니다. 화면 위쪽에 나타나는 명언을 누르면 이곳에 최대 10개까지 저장됩니다.</p>
 </section>
@@ -498,7 +530,7 @@ function applyLook(k) {
   shU.uCol.value.copy(cur.shade).multiplyScalar(0.86); wU.uDeep.value.set('#3f7896').lerp(cur.shade, 0.22).multiplyScalar(0.78 - 0.3 * cur.lamp); wU.uLight.value.copy(cur.lit); wU.uIce.value.copy(cur.lit).lerp(cur.shade, 0.3); flU.uCol.value.copy(cur.lit).lerp(cW, 0.7); flU.uHz.value.copy(cur.haze); pfU.uCol.value.copy(cur.lit).lerp(cW, 0.5);
   cTmp.copy(cur.lit).lerp(cW, 0.3);
   const gx = clamp(50 + sunDir.x * 70, -10, 110), gy = clamp(40 + sunDir.z * 70, -20, 110);
-  qEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); qEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)');
+  qEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); qEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)'); copyEl.style.setProperty('--qc', cur.lamp > 0.5 ? '#f4effc' : '#16142a'); copyEl.style.setProperty('--qs', cur.lamp > 0.5 ? 'rgba(20,24,60,.9)' : 'rgba(255,255,255,.95)');
   glow.style.opacity = String(0.75 * (1 - 0.7 * cur.lamp));
   glow.style.background = `radial-gradient(ellipse at ${gx.toFixed(0)}% ${gy.toFixed(0)}%, #${cTmp.getHexString()} 0%, rgba(255,255,255,0) 62%)`;
 }
@@ -668,7 +700,7 @@ MT.forEach(([R, W, Hm, seed], li) => {
 /* ---------- 별똥별: 밤에 1분에 두 개 정도, 명언을 누르면 1~5개 ---------- */
 const SH = [], shCam = new THREE.Vector3(), shF = new THREE.Vector3(), shA = new THREE.Vector3(), shB = new THREE.Vector3(), shP = new THREE.Vector3();
 let shNext = 10 + Math.random() * 30;
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 14; i++) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute([0, 0, 1, 1], 1)); g.setAttribute('aV', new THREE.Float32BufferAttribute([-1, 1, -1, 1], 1)); g.setIndex([0, 2, 1, 1, 2, 3]);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     vertexShader: 'attribute float aU;attribute float aV;varying float vU;varying float vV;void main(){vU=aU;vV=aV;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -679,11 +711,11 @@ function shoot(n = 1) {
   camera.getWorldDirection(shF); const yaw0 = Math.atan2(shF.x, -shF.z), el0 = Math.asin(clamp(shF.y, -1, 1));
   for (let k = 0; k < n; k++) {
     const sh = SH.find(o => !o.m.visible); if (!sh) return;
-    const yaw = yaw0 + rad(-34 + Math.random() * 68), el = clamp(el0 + rad(6 + Math.random() * 22), rad(14), rad(70));
+    const yaw = yaw0 + rad(-42 + Math.random() * 84), el = clamp(el0 + rad(4 + Math.random() * 28), rad(14), rad(72));
     sh.dir.set(Math.sin(yaw) * Math.cos(el), Math.sin(el), -Math.cos(yaw) * Math.cos(el));
     const side = Math.random() < 0.5 ? -1 : 1, tilt = rad(18 + Math.random() * 30);
     shA.set(Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(side * Math.cos(tilt)); shA.y = -Math.sin(tilt); sh.mv.copy(shA).normalize();      // 비스듬히 아래로 떨어진다
-    const sz = Math.random(); sh.len = 14 + sz * 30; sh.w = 0.25 + sz * 0.9; sh.life = 0.55 + Math.random() * 0.7; sh.t = -k * (0.12 + Math.random() * 0.5); sh.m.visible = true;
+    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; sh.life = 0.45 + Math.random() * 1.0; sh.sp = 0.5 + Math.random() * 1.4; sh.t = -k * (0.08 + Math.random() * 0.3) - Math.random() * 0.15; sh.m.visible = true;      // 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기(지나가는 거리÷시간)도 하나하나 다르게
   }
 }
 function shootTick(dt) {
@@ -692,7 +724,7 @@ function shootTick(dt) {
   for (const sh of SH) {
     if (!sh.m.visible) continue; sh.t += dt; if (sh.t < 0) { sh.m.material.uniforms.uA.value = 0; continue; }
     const k = sh.t / sh.life; if (k >= 1) { sh.m.visible = false; continue; }
-    const R = 280, head = shP.copy(sh.dir).multiplyScalar(R).addScaledVector(sh.mv, R * 0.16 * k), tl = sh.len * Math.min(1, k * 3);
+    const R = 280, head = shP.copy(sh.dir).multiplyScalar(R).addScaledVector(sh.mv, R * 0.16 * (sh.sp || 1) * k), tl = sh.len * Math.min(1, k * 3);
     shA.copy(head).addScaledVector(sh.mv, -tl); shB.copy(sh.mv).cross(shF).normalize().multiplyScalar(sh.w * 0.5);
     const a = sh.m.geometry.attributes.position.array, P4 = [shA.clone().sub(shB), shA.clone().add(shB), head.clone().sub(shB), head.clone().add(shB)];
     P4.forEach((v, i) => { v.add(shCam); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; }); sh.m.geometry.attributes.position.needsUpdate = true;
@@ -702,7 +734,7 @@ function shootTick(dt) {
 
 /* ---------- 걷기 ---------- */
 const CH = 1.36, WS = CH / 1.5, CYCLE = 0.96 * WS, PERIOD = 1.55, SPEED = CYCLE / PERIOD, HALF = 0.5;      // 품위 있는 걸음(V0.21): 큰 보폭, 뒤꿈치 착지·앞꿈치로 밀기, 발끝 11자, 팔 앞 38°·뒤 15°: 한 주기 보폭과 시간
-let s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
+let lastStamp = null, s = 0, stepN = 0, liftN = 0, camX = 0, camZ = 0, gCx = 1e9, gCz = 1e9, fCi = 1e9, fCj = 1e9;
 const pos = new THREE.Vector3(), walker = new THREE.Group(); scene.add(walker);
 let mixer, clipDur = 1.2, onStep = null;
 // 녹화된 걸음은 오른발·왼발 보폭이 조금 달라, 발이 땅에서 미끄러지지 않도록 반 주기마다 재생 속도를 나눠 맞춘다
@@ -727,9 +759,9 @@ function advance(dt, quiet) {
   const o = pose(), rx = -o.dz, rz = o.dx;
   const n = Math.floor(stepPhase(s) * 2);                       // 발이 눈에 닿는 순간 (오른발, 왼발 번갈아)
   while (stepN < n) {
-    stepN++; const side = stepN % 2 === 0 ? 1 : -1, f = 0.354 * WS, w = 0.075 * WS * side;
+    stepN++; const side = stepN % 2 === 0 ? -1 : 1, f = 0.354 * WS, w = 0.075 * WS * side;      // 짝수 걸음 = 왼발(진행 방향 왼쪽)이 닿는 순간
     const x = pos.x + o.dx * f + rx * w, z = pos.z + o.dz * f + rz * w;
-    stamp(x, z, o.ry - side * 0.07, uTime.value);
+    stamp(x, z, o.ry - side * 0.07, uTime.value); lastStamp = [x, z, side];
     if (!quiet) { kick(x, terrainY(x, z), z, 4, o.dx, o.dz, 0.4, 0.8, 0.5); if (onStep) onStep(side); }
   }
   const m = Math.floor(stepPhase(s) * 2 - 0.24);                 // 뒷발이 눈에서 빠져나오는 순간
@@ -922,6 +954,53 @@ function makeBirds(ow, eg) {
     b.g = new THREE.Group(); b.g.add(gl.scene); b.g.scale.setScalar(sc); b.g.visible = false; scene.add(b.g);
     b.mx = new THREE.AnimationMixer(gl.scene); b.a = {}; for (const n of clips) b.a[n] = b.mx.clipAction(THREE.AnimationClip.findByName(gl.animations, n));
   }
+  makeEagleShadow();
+}
+// 독수리 그림자: 실시간 그림자는 윤곽이 칼같이 선명해서 빼고, 날개를 편 모습을 위에서 본 윤곽을 크게 흐린 그림을 땅 모양에 맞춰 연하게 깐다
+const eSh = { m: null, g: null, W: 1, D: 1, cx: 0, cz: 0, N: 16 };
+function makeEagleShadow() {
+  eagle.g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  const act = eagle.a.Fly, clip = act.getClip(), v = new THREE.Vector3(); let best = null;
+  act.reset().play();
+  for (let i = 0; i < 16; i++) {      // 날개를 가장 넓게 편 순간을 찾는다
+    eagle.mx.setTime(clip.duration * i / 16); eagle.g.updateMatrixWorld(true); const pts = [];
+    eagle.g.traverse(o => { if (!o.isSkinnedMesh) return; for (let k = 0; k < o.geometry.attributes.position.count; k++) { o.getVertexPosition(k, v); v.applyMatrix4(o.matrixWorld); pts.push(v.x, v.z); } });
+    let x0 = 1e9, x1 = -1e9; for (let k = 0; k < pts.length; k += 2) { x0 = Math.min(x0, pts[k]); x1 = Math.max(x1, pts[k]); }
+    if (!best || x1 - x0 > best.w) best = { w: x1 - x0, t: clip.duration * i / 16 };
+  }
+  eagle.mx.setTime(best.t); eagle.g.updateMatrixWorld(true);
+  const tris = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  eagle.g.traverse(o => { if (!o.isSkinnedMesh) return; const ix = o.geometry.index, P = o.geometry.attributes.position, wp = [];
+    for (let k = 0; k < P.count; k++) { o.getVertexPosition(k, v); v.applyMatrix4(o.matrixWorld); wp.push([v.x, v.z]); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); }
+    const n = ix ? ix.count : P.count; for (let k = 0; k < n; k += 3) tris.push([0, 1, 2].map(q => wp[ix ? ix.getX(k + q) : k + q])); });
+  act.stop();
+  const pad = 0.35 * Math.max(x1 - x0, z1 - z0); x0 -= pad; x1 += pad; z0 -= pad; z1 += pad; eSh.W = x1 - x0; eSh.D = z1 - z0; eSh.cx = (x0 + x1) / 2; eSh.cz = (z0 + z1) / 2;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'), sx = S / eSh.W, sz = S / eSh.D;
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = S; const tx = tmp.getContext('2d'); tx.fillStyle = '#fff';
+  for (const t of tris) { tx.beginPath(); t.forEach(([x, z], q) => { const px = (x - x0) * sx, py = (z - z0) * sz; q ? tx.lineTo(px, py) : tx.moveTo(px, py); }); tx.closePath(); tx.fill(); }
+  cx.filter = 'blur(' + Math.round(S * 0.045) + 'px)'; cx.drawImage(tmp, 0, 0);      // 테두리가 거의 느껴지지 않게 넓게 번지게 한다
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.NoColorSpace;
+  const N = eSh.N, geo = new THREE.BufferGeometry(), pos = new Float32Array((N + 1) * (N + 1) * 3), uv = new Float32Array((N + 1) * (N + 1) * 2), idx = [];
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const k = j * (N + 1) + i; uv[k * 2] = i / N; uv[k * 2 + 1] = 1 - j / N; if (i < N && j < N) idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+  eSh.mat = new THREE.MeshBasicMaterial({ color: '#c9c1d8', alphaMap: tex, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  eSh.m = new THREE.Mesh(geo, eSh.mat); eSh.m.frustumCulled = false; eSh.m.renderOrder = 2; eSh.m.visible = false; scene.add(eSh.m);
+}
+const eShV = new THREE.Vector3();
+function eagleShadowTick() {
+  if (!eSh.m) return; eSh.m.visible = eagle.on && eagle.g.visible; if (!eSh.m.visible) return;
+  // 해 방향으로 땅까지 내린 자리 (땅 높이를 두 번 다듬는다)
+  const e = eagle.g.position, sd = sunDir; let gy = terrainY(e.x, e.z), hx = e.x, hz = e.z;
+  for (let it = 0; it < 2; it++) { const k = (e.y - gy) / Math.max(sd.y, 0.15); hx = e.x - sd.x * k; hz = e.z - sd.z * k; gy = terrainY(hx, hz); }
+  const ry = eagle.g.rotation.y, c = Math.cos(ry), s = Math.sin(ry), sc = eagle.g.scale.x, N = eSh.N, P = eSh.m.geometry.attributes.position;
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+    const lx = (eSh.cx - eSh.W / 2 + eSh.W * i / N) * sc, lz = (eSh.cz - eSh.D / 2 + eSh.D * j / N) * sc;
+    const x = hx + lx * c + lz * s, z = hz - lx * s + lz * c; P.setXYZ(j * (N + 1) + i, x, groundAt(x, z)[0] + 0.05, z);
+  }
+  P.needsUpdate = true;
+  // 그늘 색 쪽으로 약 1/3만 섞는다. 해가 약하면(새벽·저녁) 그만큼 더 연하게, 날기 시작과 끝은 서서히
+  const lum = c3 => 0.3 * c3.r + 0.6 * c3.g + 0.1 * c3.b, u = eagle.t / eagle.dur, fade = Math.min(1, u * 6, (1 - u) * 6);
+  eSh.mat.color.copy(cur.shade); eSh.mat.opacity = 0.34 * clamp((lum(cur.lit) - lum(cur.shade)) * 6, 0, 1) * Math.max(0, fade);
 }
 function birdTick(dt) {
   if (!owl.g || gate.classList.contains('on')) return;
@@ -947,6 +1026,7 @@ function birdTick(dt) {
     if (eagle.cry > 0 && u >= eagle.cry) { eagle.cry = -1; eagleCry(eagle.side * (1 - 2 * u)); }
     eagle.g.position.lerpVectors(eagle.p0, eagle.p1, u); eagle.g.position.y += 0.6 * Math.sin(u * 9);
     if (u >= 1) { eagle.g.visible = false; eagle.on = false; eagle.next = 50 + Math.random() * 50; }
+    eagleShadowTick();
   }
 }
 
@@ -1066,8 +1146,8 @@ function world(dt, snap) {
   breath(dt);
   for (let i = 0; i < NP; i++) {
     if (pL[i] <= 0) { puff.a[i] = 0; continue; }
-    const j = i * 3; pL[i] -= dt / 0.55; pV[j + 1] -= 4.2 * dt;
-    puff.pos[j] += pV[j] * dt; puff.pos[j + 1] += pV[j + 1] * dt; puff.pos[j + 2] += pV[j + 2] * dt;
+    const j = i * 3, dp = dt * slowK; pL[i] -= dp / 0.55; pV[j + 1] -= 4.2 * dp;
+    puff.pos[j] += pV[j] * dp; puff.pos[j + 1] += pV[j + 1] * dp; puff.pos[j + 2] += pV[j + 2] * dp;
     const gy = terrainY(puff.pos[j], puff.pos[j + 2]) + 0.01; if (puff.pos[j + 1] < gy) { puff.pos[j + 1] = gy; pV[j] *= 0.5; pV[j + 2] *= 0.5; pV[j + 1] = 0; }
     puff.a[i] = clamp(pL[i] * 2.2, 0, 1); puff.s[i] = pS[i];
   }
@@ -1099,24 +1179,34 @@ function exhale(dur) {      // 내쉬는 숨소리: 넓은 대역의 부드러�
   src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.8);
 }
 // 오로라 뷰 음악: 단조로운 우주 분위기 곡. 16초 한 바퀴를 미리 만들어 이음매 없이 반복한다
-const MUS_LEN = 8, MUS_FADE = 2.5;
+const MUS_LEN = 32, MUS_FADE = 2.5;
 let musBuf = null, musSrc = null, musG = null, musMaking = false;
 function makeMusic() {
   if (musBuf || musMaking || !AC) return; musMaking = true;
-  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, SR = 44100, PRE = MUS_LEN * 2, oc = new C(2, SR * (PRE + MUS_LEN), SR);      // 잔향이 고르게 찬 뒤의 한 바퀴만 잘라 쓴다
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, SR = 44100, PRE = MUS_LEN, oc = new C(2, SR * (PRE + MUS_LEN), SR);      // 잔향이 고르게 찬 뒤의 한 바퀴만 잘라 쓴다
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   // 잔향: 3.5초 동안 줄어드는 잡음
   const ir = oc.createBuffer(2, SR * 3.5, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6); }
   const rv = oc.createConvolver(); rv.buffer = ir; const wet = oc.createGain(); wet.gain.value = 0.55; rv.connect(wet); wet.connect(oc.destination);
   const dry = oc.createGain(); dry.gain.value = 0.5; dry.connect(oc.destination);
   const bus = oc.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 1600; bus.Q.value = 0.3; bus.connect(dry); bus.connect(rv);
-  // 음의 변화가 없는 신스: 한 화음을 처음부터 끝까지 같은 음으로 길게 이어 간다.
-  // 주파수를 1/8Hz 단위로 맞춰 8초마다 파형이 정확히 제자리로 돌아오게 한다 (반복 이음매 없음). 겹친 소리는 아주 약하게만 어긋나게 해 음량이 출렁이지 않는다
-  const q = f => Math.round(f * MUS_LEN) / MUS_LEN, VO = [[45, 0.05, 1], [52, 0.04, 2], [57, 0.034, 3], [59, 0.022, 1], [64, 0.024, 2]];
-  VO.forEach(([m, v, b]) => [[0, 'triangle', 1], [b / MUS_LEN, 'triangle', 0.3], [0, 'sine', 0.8]].forEach(([df, ty, k]) => {
-    const o = oc.createOscillator(); o.type = ty; o.frequency.value = q(hz(m)) + df;
-    const g = oc.createGain(); g.gain.value = v * k; o.connect(g); g.connect(bus); o.start(0);
-  }));
+  // 잔잔한 앰비언트: 네 화음(Am9 → Fmaj7 → Cmaj7 → G6sus)을 8초씩 2초 겹쳐 넘기고, 화음 안의 음으로 작은 종소리를 한 화음에 두 번만 낸다.
+  // 같은 악보를 세 바퀴 이어 그린 뒤 가운데 한 바퀴(32초)만 잘라 쓰면, 앞 바퀴의 꼬리와 다음 바퀴의 시작이 그대로 이어져 반복 이음매가 없다
+  const CH = [[[45, 52, 55, 59, 60], [76, 72]], [[41, 48, 52, 57, 64], [81, 76]], [[48, 55, 59, 64], [79, 76]], [[43, 50, 57, 60, 64], [74, 79]]];
+  const PV = [0.05, 0.04, 0.034, 0.027, 0.022], BT = [[2.2, 5.6], [1.6, 5.1], [2.6, 6.0], [1.9, 5.3]], SEG = MUS_LEN / CH.length;
+  for (let k = 0; k < 3; k++) CH.forEach(([pad, bell], ci) => {
+    const T = k * MUS_LEN + ci * SEG;
+    pad.forEach((m, j) => [['triangle', 1, 0], ['sine', 0.8, 0]].forEach(([ty, w, dt]) => {
+      const o = oc.createOscillator(); o.type = ty; o.frequency.value = hz(m) + dt; const g = oc.createGain(), t0 = Math.max(0, T - 1);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(PV[j] * w, T + 1); g.gain.setValueAtTime(PV[j] * w, T + SEG - 1); g.gain.linearRampToValueAtTime(0, T + SEG + 1);
+      o.connect(g); g.connect(bus); o.start(t0); o.stop(T + SEG + 1.05);
+    }));
+    bell.forEach((m, j) => { const t = T + BT[ci][j]; [[1, 1], [2, 0.28], [3.01, 0.08]].forEach(([h, w]) => {
+      const o = oc.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m) * h; const g = oc.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.022 * w, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2 / h);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 3.3);
+    }); });
+  });
   oc.startRendering().then(rb => {
     const n = SR * MUS_LEN, o0 = SR * PRE, out = AC.createBuffer(2, n, SR);
     let sq = 0;
@@ -1172,11 +1262,11 @@ function placePop() {      // 옵션창을 누른 아이콘의 가로 중앙에 
 function openPop(id) { popOpen = id; if (id && !qpanel.hidden) openSaved(false); POPS.forEach(([b, p]) => { const on = p === id; document.getElementById(p).hidden = !on; document.getElementById(b).setAttribute('aria-expanded', String(on)); }); placePop(); }
 addEventListener('resize', placePop);
 function openVol(on) { openPop(on ? 'volPop' : null); }
-function deerStep(x, z) {      // 사슴이 가까이(16m 안) 달리면 눈 밟는 소리. 멀수록 작게, 위치에 따라 좌우로
+function deerStep(x, z) {      // 사슴이 가까이(24m 안) 달리면 눈 밟는 소리. 멀수록 작게, 위치에 따라 좌우로 (10m에서 사람 발소리의 약 70%)
   if (!sndOn || !AC || !crunch.length) return;
-  const dx = x - pos.x, dz = z - pos.z, dist = Math.hypot(dx, dz); if (dist > 16) return; sndLog.deer++;
+  const dx = x - pos.x, dz = z - pos.z, dist = Math.hypot(dx, dz); if (dist > 24) return; sndLog.deer++;
   const src = AC.createBufferSource(); src.buffer = crunch[Math.floor(Math.random() * crunch.length)]; src.playbackRate.value = 0.82 + Math.random() * 0.08;
-  const g = AC.createGain(); g.gain.value = 0.6 * Math.pow(1 - dist / 16, 1.5); src.connect(g);
+  const g = AC.createGain(); g.gain.value = 1.1 * Math.pow(1 - dist / 24, 1.1); src.connect(g); sndLog.deerG = +g.gain.value.toFixed(2);
   const side = clamp(dx / 10, -1, 1);
   if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = side * 0.6; g.connect(p); p.connect(master); } else g.connect(master);
   src.start();
@@ -1209,55 +1299,140 @@ onStep = side => {
 };
 
 /* ---------- 명언: 한 글자씩 나타나 7~9초 머문 뒤 흐려지며 사라진다. 누르면 복사되고 금색으로 빛난다 ---------- */
-const QUOTES = [
-  ['"Imagination is more important than knowledge.\nKnowledge is limited. Imagination encircles the world."', 'Albert Einstein'],
-  ['"A journey of a thousand miles\nbegins with a single step."', 'Lao Tzu'],
-  ['"In every walk with nature\none receives far more than he seeks."', 'John Muir'],
-  ['"Waste no more time arguing about what a good man should be.\nBe one."', 'Marcus Aurelius']
+const QUOTES = [      // 걷기·자연·꾸준함·작은 기쁨에 어울리는, 출처가 분명한 명언 (저작권이 끝난 고전·작고 인물 위주)
+  ["\"Imagination is more important than knowledge.\nKnowledge is limited. Imagination encircles the world.\"", "Albert Einstein"],
+  ["\"A journey of a thousand miles\nbegins with a single step.\"", "Lao Tzu"],
+  ["\"In every walk with nature\none receives far more than he seeks.\"", "John Muir"],
+  ["\"Waste no more time arguing about what a good man should be.\nBe one.\"", "Marcus Aurelius"],
+  ["\"I went to the woods because I wished to live deliberately.\"", "Henry David Thoreau"],
+  ["\"In wildness is the preservation of the world.\"", "Henry David Thoreau"],
+  ["\"Heaven is under our feet\nas well as over our heads.\"", "Henry David Thoreau"],
+  ["\"Our life is frittered away by detail.\nSimplify, simplify.\"", "Henry David Thoreau"],
+  ["\"We need the tonic of wildness.\"", "Henry David Thoreau"],
+  ["\"If one advances confidently in the direction of his dreams,\nhe will meet with a success unexpected in common hours.\"", "Henry David Thoreau"],
+  ["\"All truly great thoughts are conceived while walking.\"", "Friedrich Nietzsche"],
+  ["\"Above all, do not lose your desire to walk.\"", "Søren Kierkegaard"],
+  ["\"The mountains are calling and I must go.\"", "John Muir"],
+  ["\"Going to the mountains is going home.\"", "John Muir"],
+  ["\"Very little is needed to make a happy life;\nit is all within yourself, in your way of thinking.\"", "Marcus Aurelius"],
+  ["\"Dwell on the beauty of life.\nWatch the stars, and see yourself running with them.\"", "Marcus Aurelius"],
+  ["\"The happiness of your life\ndepends upon the quality of your thoughts.\"", "Marcus Aurelius"],
+  ["\"While we are postponing, life speeds by.\"", "Seneca"],
+  ["\"Wish the things which happen to be as they are,\nand you will have a tranquil flow of life.\"", "Epictetus"],
+  ["\"Adopt the pace of nature:\nher secret is patience.\"", "Ralph Waldo Emerson"],
+  ["\"Nature always wears the colors of the spirit.\"", "Ralph Waldo Emerson"],
+  ["\"Finish each day and be done with it.\nTomorrow is a new day.\"", "Ralph Waldo Emerson"],
+  ["\"The earth laughs in flowers.\"", "Ralph Waldo Emerson"],
+  ["\"Afoot and light-hearted I take to the open road,\nhealthy, free, the world before me.\"", "Walt Whitman"],
+  ["\"I travel not to go anywhere, but to go.\nThe great affair is to move.\"", "Robert Louis Stevenson"],
+  ["\"I can only meditate when I am walking.\nMy mind only works with my legs.\"", "Jean-Jacques Rousseau"],
+  ["\"In all things of nature\nthere is something of the marvelous.\"", "Aristotle"],
+  ["\"No man ever steps in the same river twice.\"", "Heraclitus"],
+  ["\"Every day is a journey,\nand the journey itself is home.\"", "Matsuo Bashō"],
+  ["\"One touch of nature makes the whole world kin.\"", "William Shakespeare"],
+  ["\"The two most powerful warriors\nare patience and time.\"", "Leo Tolstoy"],
+  ["\"Well done is better than well said.\"", "Benjamin Franklin"],
+  ["\"Just living is not enough.\nOne must have sunshine, freedom, and a little flower.\"", "Hans Christian Andersen"],
+  ["\"Hope is the thing with feathers\nthat perches in the soul.\"", "Emily Dickinson"],
+  ["\"To see a World in a Grain of Sand\nand a Heaven in a Wild Flower.\"", "William Blake"],
+  ["\"Come forth into the light of things,\nlet Nature be your teacher.\"", "William Wordsworth"],
+  ["\"A thing of beauty is a joy for ever.\"", "John Keats"],
+  ["\"If Winter comes,\ncan Spring be far behind?\"", "Percy Bysshe Shelley"],
+  ["\"The woods are lovely, dark and deep,\nbut I have promises to keep,\nand miles to go before I sleep.\"", "Robert Frost"],
+  ["\"Dripping water hollows out stone.\"", "Ovid"],
+  ["\"Fortune favors the bold.\"", "Virgil"],
+  ["\"Seize the day,\nput very little trust in tomorrow.\"", "Horace"],
+  ["\"The unexamined life is not worth living.\"", "Socrates"],
+  ["\"Forget not that the earth delights to feel your bare feet\nand the winds long to play with your hair.\"", "Kahlil Gibran"],
+  ["\"To live is the rarest thing in the world.\nMost people exist, that is all.\"", "Oscar Wilde"],
+  ["\"Isn't it nice to think that tomorrow is a new day\nwith no mistakes in it yet?\"", "L. M. Montgomery"],
+  ["\"Begin at the beginning, and go on till you come to the end:\nthen stop.\"", "Lewis Carroll"],
+  ["\"I will honour Christmas in my heart,\nand try to keep it all the year.\"", "Charles Dickens"],
+  ["\"I am no bird; and no net ensnares me.\"", "Charlotte Brontë"],
+  ["\"If you shed tears when you miss the sun,\nyou also miss the stars.\"", "Rabindranath Tagore"],
+  ["\"Clouds come floating into my life,\nno longer to carry rain, but to add color to my sunset sky.\"", "Rabindranath Tagore"],
+  ["\"If I have seen further\nit is by standing on the shoulders of Giants.\"", "Isaac Newton"],
+  ["\"Two things fill the mind with ever new admiration and awe:\nthe starry heavens above me and the moral law within me.\"", "Immanuel Kant"],
+  ["\"I know nothing with any certainty,\nbut the sight of the stars makes me dream.\"", "Vincent van Gogh"]
 ];
-const qEl = document.getElementById('quote'), qText = document.getElementById('qText'), qName = document.getElementById('qName');
-let qState = 'idle', qT = 0, qNext = 3, qI = -1, qHold = 8, saved = [];
+const copyEl = document.getElementById('copy'), qEl = document.getElementById('quote'), qText = document.getElementById('qText'), qName = document.getElementById('qName');
+let qState = 'idle', qT = 0, qNext = 3, qI = -1, qHold = 8, saved = [], qDeck = [];
+function nextQuote() {      // 전체를 한 번씩 다 보여 준 뒤에 다시 섞는다 (직전 명언이 바로 다시 나오지 않게)
+  if (!qDeck.length) { qDeck = QUOTES.map((_, i) => i); for (let i = qDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [qDeck[i], qDeck[j]] = [qDeck[j], qDeck[i]]; } if (qDeck[qDeck.length - 1] === qI) qDeck.unshift(qDeck.pop()); }
+  return qDeck.pop();
+}
 try { saved = JSON.parse(localStorage.getItem('walksound-quotes') || '[]'); } catch (e) {}
 // 단어마다 시간차를 두고 무작위 순서로 사라지게 한다
 function wrapWords(el, text, from, span) {
   el.textContent = '';
   text.split(/(\s+)/).forEach(tok => { if (!tok) return; if (/^\s+$/.test(tok)) { el.appendChild(document.createTextNode(tok)); return; } const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = tok; sp.style.transitionDelay = (from + Math.random() * span).toFixed(2) + 's'; el.appendChild(sp); });
 }
+const qStr = i => innerWidth <= 560 ? QUOTES[i][0].replace(/\n/g, ' ') : QUOTES[i][0];      // 좁은 화면에서는 정해 둔 줄바꿈 대신 폭에 맞춰 고르게 나눈다
 function quoteTick(dt) {
   if (gate.classList.contains('on')) return;
   qT += dt;
-  if (qState === 'idle' && qT > qNext) { qI = (qI + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length; qText.textContent = ''; qName.textContent = QUOTES[qI][1]; qEl.hidden = false; qEl.className = 'quote show'; qState = 'type'; qT = 0; }
-  else if (qState === 'type') { const n = Math.min(QUOTES[qI][0].length, Math.floor(qT / 0.0625)); if (qText.textContent.length !== n) qText.textContent = QUOTES[qI][0].slice(0, n); if (n === QUOTES[qI][0].length) { qEl.classList.add('named'); qState = 'hold'; qT = 0; qHold = 7 + Math.random() * 2; } }
-  else if (qState === 'hold' && qT > qHold) { wrapWords(qText, QUOTES[qI][0], 0, 3.0); wrapWords(qName, QUOTES[qI][1], 0, 3.0); qEl.classList.add('slow'); requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter'))); qState = 'out'; qT = 0; }
+  if (qState === 'idle' && qT > qNext) { qI = nextQuote(); qText.textContent = ''; qName.textContent = QUOTES[qI][1]; qEl.hidden = false; qEl.className = 'quote show'; qState = 'type'; qT = 0; }
+  else if (qState === 'type') { const n = Math.min(qStr(qI).length, Math.floor(qT / 0.0625)); if (qText.textContent.length !== n) qText.textContent = qStr(qI).slice(0, n); if (n === qStr(qI).length) { qEl.classList.add('named'); qState = 'hold'; qT = 0; qHold = 7 + Math.random() * 2; } }
+  else if (qState === 'hold' && qT > qHold) { wrapWords(qText, qStr(qI), 0, 3.0); wrapWords(qName, QUOTES[qI][1], 0, 3.0); qEl.classList.add('slow'); requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter'))); qState = 'out'; qT = 0; }
   else if (qState === 'gold' && qT > 3.4) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 45 + Math.random() * 30; }
   else if (qState === 'out' && qT > 4.8) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 45 + Math.random() * 30; }
 }
 qEl.addEventListener('click', () => {
   if (qState !== 'hold' && qState !== 'type') return;
   const q = QUOTES[qI], line = q[0].replace(/\n/g, ' ') + ' — ' + q[1];
-  if (cur.star > 0.6) shoot(1 + Math.floor(Math.random() * 5));      // 밤에 명언을 누르면 별똥별 1~5개
-  wrapWords(qText, q[0], 0.9, 1.6); wrapWords(qName, q[1], 0.9, 1.6); qEl.classList.add('named', 'gold'); qState = 'gold'; qT = 0;
-  requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter')));
-  if (!saved.includes(line)) { saved.unshift(line); saved = saved.slice(0, 10); try { localStorage.setItem('walksound-quotes', JSON.stringify(saved)); } catch (e) {} renderSaved(); }
   try { navigator.clipboard.writeText(line).catch(() => {}); } catch (e) {}
+  if (!saved.includes(line) && saved.length >= QMAX) {      // 명언집이 꽉 찼으면 담지 않고, 삭제하면 담기도록 기다리게 한다 (명언은 화면에 그대로 둔다)
+    qPending = line; showFull(); return;
+  }
+  if (cur.star > 0.6 && view === 'rear') shoot(5 + Math.floor(Math.random() * 8));      // 밤에 3인칭 후방·오로라 뷰에서 명언을 누르면 별똥별 5~12개
+  wrapWords(qText, qStr(qI), 0.9, 1.6); wrapWords(qName, q[1], 0.9, 1.6); qEl.classList.add('named', 'gold'); qState = 'gold'; qT = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter')));
+  if (!saved.includes(line)) addSaved(line);
+  playHolo();
 });
+const QMAX = 10; let holoT = 0, peekT = 0, qPending = null;
+function playHolo() {      // 명언 버튼 테두리에 홀로그램 빛이 돈다. 버튼이 숨겨진 상태면 명언 버튼만 잠깐 나타났다가 다시 숨는다
+  const bd = document.body, peek = bd.classList.contains('noui') || bd.classList.contains('idle');
+  clearTimeout(holoT); clearTimeout(peekT); bd.classList.remove('qpeekout'); if (peek) bd.classList.add('qpeek');
+  qbtn.classList.remove('holo'); void qbtn.offsetWidth; qbtn.classList.add('holo');
+  holoT = setTimeout(() => { qbtn.classList.remove('holo'); if (bd.classList.contains('qpeek')) { bd.classList.add('qpeekout'); peekT = setTimeout(() => bd.classList.remove('qpeek', 'qpeekout'), 600); } }, 3200);
+}
+function storeSaved() { try { localStorage.setItem('walksound-quotes', JSON.stringify(saved)); } catch (e) {} }
+function addSaved(line) { saved.unshift(line); saved = saved.slice(0, QMAX); storeSaved(); renderSaved(line); bumpCount(); }
+function bumpCount() { const h = document.getElementById('qhead'), c = document.getElementById('qcnt'); [h, c].forEach(e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }); }
+function showFull() {      // 꽉 찼다는 안내를 명언집 위쪽에 띄우고, 명언집을 연다 (버튼을 숨긴 상태여도 연다)
+  const nt = document.getElementById('qnote'); nt.hidden = false; document.getElementById('qnoteQ').textContent = qPending;
+  nt.classList.remove('shake'); void nt.offsetWidth; nt.classList.add('shake');
+  document.body.classList.add('qshow'); if (typeof wake === 'function') wake(); openSaved(true);
+}
+function removeSaved(line, li) {
+  li.style.maxHeight = li.offsetHeight + 'px'; void li.offsetWidth; li.classList.add('del');
+  setTimeout(() => {
+    saved = saved.filter(x => x !== line); storeSaved();
+    if (qPending && !saved.includes(qPending)) { const p = qPending; qPending = null; document.getElementById('qnote').hidden = true; addSaved(p); playHolo(); }
+    else { renderSaved(); bumpCount(); }
+  }, 420);
+}
 
 /* ---------- 명언 모음: 선택한 명언을 모아 보고 다시 복사한다 ---------- */
 const qbtn = document.getElementById('qbtn'), qpanel = document.getElementById('qpanel'), qlist = document.getElementById('qlist');
 const IC_COPY = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h470q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q662.75-80 650-80H180Z"/></svg>';
 const IC_OK = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z"/></svg>';
-function renderSaved() {
+const IC_DEL = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>';
+function renderSaved(fresh) {
   const n = saved.length, c = document.getElementById('qcnt'); c.textContent = n; c.hidden = n === 0;
-  document.getElementById('qhead').textContent = n + ' / 10'; document.getElementById('qempty').hidden = n > 0; qlist.textContent = '';
+  document.getElementById('qhead').textContent = n + ' / ' + QMAX; document.getElementById('qempty').hidden = n > 0; qlist.textContent = '';
   saved.forEach(line => {
-    const k = line.lastIndexOf(' — '), li = document.createElement('li'), t = document.createElement('div'), p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('button');
+    const k = line.lastIndexOf(' — '), li = document.createElement('li'), t = document.createElement('div'), p = document.createElement('p'), a = document.createElement('span'), acts = document.createElement('div'), b = document.createElement('button'), d = document.createElement('button');
     t.className = 't'; p.textContent = k < 0 ? line : line.slice(0, k); a.textContent = k < 0 ? '' : line.slice(k + 3); t.append(p, a);
     b.className = 'ib'; b.setAttribute('aria-label', '이 명언 복사'); b.innerHTML = IC_COPY;
     b.addEventListener('click', () => { try { navigator.clipboard.writeText(line).catch(() => {}); } catch (e) {} b.innerHTML = IC_OK; b.classList.add('ok'); setTimeout(() => { b.innerHTML = IC_COPY; b.classList.remove('ok'); }, 1400); });
-    li.append(t, b); qlist.append(li);
+    d.className = 'ib'; d.setAttribute('aria-label', '이 명언 삭제'); d.innerHTML = IC_DEL; d.addEventListener('click', () => { if (!li.classList.contains('del')) removeSaved(line, li); });
+    acts.className = 'acts'; acts.append(b, d); li.append(t, acts); if (line === fresh) li.className = 'add'; qlist.append(li);
   });
+  if (fresh) qlist.scrollTop = 0;
 }
-function openSaved(on) { if (on && typeof openPop === 'function') openPop(null); qpanel.hidden = !on; qbtn.setAttribute('aria-expanded', String(on)); }
+function openSaved(on) { if (on && typeof openPop === 'function') openPop(null); qpanel.hidden = !on; qbtn.setAttribute('aria-expanded', String(on)); if (!on) document.body.classList.remove('qshow'); }
 qbtn.addEventListener('click', () => openSaved(qpanel.hidden));
 document.getElementById('qclose').addEventListener('click', () => openSaved(false));
 addEventListener('keydown', e => { if (e.key === 'Escape') openSaved(false); });
@@ -1297,11 +1472,13 @@ function wake() { idleAt = performance.now(); if (document.body.classList.contai
 function idleTick(now) { if (!isPC || document.body.classList.contains('idle')) return; const open = !qpanel.hidden || [...document.querySelectorAll('.pop')].some(p => !p.hidden); if (open) { idleAt = now; return; } if (now - idleAt > 10000 && !hud.hidden) document.body.classList.add('idle'); }
 
 /* ---------- 모델 불러오기와 시작 ---------- */
+// 오로라 뷰: 동물·새·튀는 눈가루를 절반 속도로 (들어가고 나올 때 음악처럼 2.5초쯤에 걸쳐 서서히)
+let slowK = 1; function slowTick(dt) { slowK += ((aurMode ? 0.5 : 1) - slowK) * (1 - Math.exp(-dt * 1.6)); }
 let paused = false, last = 0;
 function frame(now) {
   if (paused) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  applyLook(1 - Math.exp(-dt * 2.2)); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt); birdTick(dt); shootTick(dt); fpsTick(now); idleTick(now);
+  applyLook(1 - Math.exp(-dt * 2.2)); slowTick(dt); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt * slowK); birdTick(dt * slowK); shootTick(dt); fpsTick(now); idleTick(now);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 const loader = new GLTFLoader();
@@ -1323,6 +1500,11 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   window.__walk = {
+    crPos() { return crEv ? crEv.L.map(d => [d.g.position.x, d.g.position.z, d.mx ? d.mx.time : 0]) : null; },
+    eaglePos() { return eagle.on ? [eagle.g.position.x, eagle.g.position.z, eagle.t] : null; },
+    slow(v) { if (v !== undefined) slowK = v; return +slowK.toFixed(3); },
+    stampChk() { const out = []; for (let k = 0; k < 6; k++) { const n0 = stepN; let g = 0; while (stepN === n0 && g++ < 400) advance(1 / 120, true); const st = lastStamp.slice(); for (let i = 0; i < 24; i++) advance(1 / 120, true); pose(); walker.updateMatrixWorld(true); const f = {}; ["footL", "footR"].forEach(n => { const b = walker.getObjectByName(n), v = new THREE.Vector3(); b.getWorldPosition(v); f[n] = Math.hypot(v.x - st[0], v.z - st[1]); }); out.push([st[2], +f.footL.toFixed(3), +f.footR.toFixed(3), f.footL < f.footR ? "L" : "R"]); } return out; },
+    esh() { if (!eSh.m) return null; const P = eSh.m.geometry.attributes.position, c = Math.floor(P.count / 2), v = new THREE.Vector3(P.getX(c), P.getY(c), P.getZ(c)), e = eagle.g.position.clone(); const sp = v.clone().project(camera); return { vis: eSh.m.visible, op: +eSh.mat.opacity.toFixed(3), W: +eSh.W.toFixed(2), D: +eSh.D.toFixed(2), sc: eagle.g.scale.x, c: v.toArray().map(n => +n.toFixed(1)), e: e.toArray().map(n => +n.toFixed(1)), scr: [+((sp.x + 1) * 50).toFixed(1), +((1 - sp.y) * 50).toFixed(1)], img: eSh.mat.alphaMap.image.toDataURL() }; },
     feet() { const r = {}; ['foot.L', 'foot.R'].forEach(n => { const b = walker.getObjectByName(n.replace('.', '')) || walker.getObjectByName(n); if (b) { const v = new THREE.Vector3(); b.getWorldPosition(v); r[n] = [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; } }); r.s = +(s / CYCLE % 1).toFixed(3); return r; },
     orbit(deg, tdeg = 0) { orb = clamp(deg * Math.PI / 180, -OMAX, OMAX); tlt = clamp(tdeg * Math.PI / 180, TMIN, TMAX); return [orb, tlt]; },
     drag(px, py = 0) { const f = (t, x, y) => canvas.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, bubbles: true })); f('pointerdown', 400, 400); f('pointermove', 400 + px, 400 + py); f('pointerup', 400 + px, 400 + py); return [orb, tlt]; },
@@ -1353,7 +1535,7 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
       gate.classList.remove('on'); hud.hidden = false; qbtn.hidden = false; document.getElementById('uibtn').hidden = false; let i = 0; if (force) forceSp = force; if (noStream) { for (let k = 0; k < 400; k++) usedSt.add(k); crNext = Math.min(crNext, 2); }
       const hit = () => { if (!mode) return false; if (mode === 'owl') return owl.st === 'fly' && owl.t > 0.6; if (mode === 'owlsit') return owl.st === 'sit' && owl.g.position.z - pos.z > -11; if (mode === 'eagle') return eagle.on && eagle.t > eagle.dur * 0.47;
         return crEv && crEv.mode === mode && crEv.t > (mode === 'run' ? 3.4 : mode === 'flee' ? 0.9 : mode === 'look' ? 0.6 : mode === 'drink' ? 3 : 0); };
-      for (; i < sec * 30; i++) { if (force && !crEv) forceSp = force; advance(1 / 30, false); world(1 / 30, false); critterTick(1 / 30); birdTick(1 / 30); if (hit()) break; }
+      for (; i < sec * 30; i++) { if (force && !crEv) forceSp = force; slowTick(1 / 30); advance(1 / 30, false); world(1 / 30, false); critterTick(slowK / 30); birdTick(slowK / 30); if (hit()) break; }
       renderer.render(scene, camera);
       return { t: +(i / 30).toFixed(1), mode: crEv && crEv.mode, sp: crEv && crEv.name, n: crEv && crEv.L.length, minDist: +minCr.toFixed(1), owl: owl.st, eagle: eagle.on, rel: crEv ? crEv.L.map(d => [+(d.g.position.x - pos.x).toFixed(1), +(d.g.position.z - pos.z).toFixed(1)]) : [] };
     },
