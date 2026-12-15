@@ -38,6 +38,11 @@ body.aur .bk{display:none}body.aur .bkA{display:block}
 .quote .w{display:inline-block;transition:opacity .7s,filter .7s,transform .7s}
 .quote.scatter .w{opacity:0;filter:blur(6px);transform:translateY(-6px)}
 .quote.slow .w{transition-duration:1.5s}
+.quote.magic .w{transition:none}
+.quote.magic .c{display:inline-block;will-change:transform,opacity;transition:opacity 1.25s cubic-bezier(.3,.1,.6,1),transform 1.7s cubic-bezier(.16,.7,.3,1),filter 1.2s ease-out}
+.quote.magic.scatter .w{opacity:1;filter:none;transform:none}
+.quote.magic.scatter .c{opacity:0;filter:blur(5px);transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.35)}
+.dust{position:fixed;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle,#fffbe8 0,#ffe08a 45%,rgba(255,214,120,0) 72%);box-shadow:0 0 8px 2px rgba(255,220,140,.75)}
 .quote.gold{color:#c8962a;text-shadow:0 0 14px rgba(255,214,120,.95),0 0 3px rgba(255,236,170,.9);animation:gl .9s ease-in-out 2}
 @keyframes gl{50%{text-shadow:0 0 26px rgba(255,226,140,1),0 0 6px #fff6c8}}
 @media (max-width:560px){.quote .q{font-size:15px;text-wrap:balance}.quote .a{font-size:17px;padding-right:8px}}
@@ -334,7 +339,7 @@ body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
   <div class="bar" role="toolbar" aria-label="장면 설정">
     <button class="ic" id="timeBtn" aria-label="시간대" title="시간대" aria-haspopup="true" aria-expanded="false" aria-controls="timePop"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M513-492v-171q0-13-8.5-21.5T483-693q-13 0-21.5 8.5T453-663v183q0 6 2 11t6 10l144 149q9 10 22.5 9.5T650-310q9-9 9-22t-9-22L513-492ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-82 31.5-155t86-127.5Q252-817 325-848.5T480-880q82 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-400Zm0 340q140 0 240-100t100-240q0-140-100-240T480-820q-140 0-240 100T140-480q0 140 100 240t240 100Z"/></svg></button>
     <button class="ic" id="viewBtn" aria-label="시점" title="시점" aria-haspopup="true" aria-expanded="false" aria-controls="viewPop"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M600.5-379.62q49.5-49.62 49.5-120.5T600.38-620.5Q550.76-670 479.88-670T359.5-620.38Q310-570.76 310-499.88t49.62 120.38q49.62 49.5 120.5 49.5t120.38-49.62Zm-200-41.12q-32.5-32.73-32.5-79.5 0-46.76 32.74-79.26 32.73-32.5 79.5-32.5 46.76 0 79.26 32.74 32.5 32.73 32.5 79.5 0 46.76-32.74 79.26-32.73 32.5-79.5 32.5-46.76 0-79.26-32.74ZM234.5-276Q124-352 57-470q-4-7.13-6-14.65-2-7.52-2-15.43 0-7.92 2-15.38 2-7.47 6-14.54 67-118 177.5-194T480-800q135 0 245.5 76T903-530q4 7.12 6 14.65 2 7.52 2 15.43 0 7.92-2 15.38-2 7.47-6 14.54-67 118-177.5 194T480-200q-135 0-245.5-76ZM480-500Zm222.5 174.5Q804-391 857-500q-53-109-154.33-174.5Q601.34-740 480.17-740T257.5-674.5Q156-609 102-500q54 109 155.33 174.5Q358.66-260 479.83-260t222.67-65.5Z"/></svg></button>
-    <button class="ic" id="sndBtn" aria-label="소리 0단계" title="소리" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-controls="volPop"><svg viewBox="0 -960 960 960" aria-hidden="true"><path id="sndIc" d="M681-188q-17 12-35.5 22T607-148q-12 5-24.5 0T565-165q-5-11 .5-22t17.5-16q15-5 28.5-12t26.5-17L473-397v165q0 20-18.5 27.5T422-211L273-360H143q-13 0-21.5-8.5T113-390v-180q0-13 8.5-21.5T143-600h126L70-799q-9-9-8.5-21.5T71-842q9-9 21.5-9t21.5 9l721 721q9 9 9 21.5T835-78q-9 9-22 9t-22-9L681-188Zm92-293q0-93-52.5-168.5T583-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 130.5T833-481q0 38-7.5 75T802-334q-8 17-19.5 20.5T760-315q-11-5-16.5-14.5t.5-20.5q15-30 22-63t7-68ZM576-628q38 23 57.5 63.5T653-480v15q0 7-2 15-2 10-11 13t-17-5l-61-61q-5-5-7-10t-2-11v-91q0-9 7.5-13.5t15.5.5Zm-196-57q-5-5-5-11t5-11l42-42q14-14 32.5-6.5T473-728v100q0 10-9.5 13.5T447-618l-67-67Zm33 379v-150l-84-84H173v120h126l114 114Zm-42-192Z"/></svg></button>
+    <button class="ic" id="sndBtn" aria-label="소리 0단계" title="소리" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-controls="volPop"><svg viewBox="0 -960 960 960" aria-hidden="true"><path id="sndIc" d="M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM724-437l-92 93q-9 9-21 9t-21-9q-9-9-9-21.5t9-21.5l92-92-93-92q-9-9-9-21t9-21q9-9 21.5-9t21.5 9l92 92 92-93q9-9 21-9t21 9q9 9 9 21.5t-9 21.5l-92 92 93 92q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9l-92-92Z"/></svg></button>
     <button class="ic" id="spdBtn" aria-label="걸음 속도 2단계" title="걸음 속도" aria-haspopup="true" aria-expanded="false" aria-controls="spdPop"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M222.46-89Q193-89 165-100t-50.23-34.23L108-141q-7-6-8.5-15t1.5-17l195-495q7-17 23-25.5t33-4.5l57 11q19 4 37.5-3t31.7-19.69Q495-727 499.5-746.5 504-766 498-785l-5-15q-5-14-1.5-27.5T505-851l46-47q14-14 32.5-14t32.5 14l184 187q19.13 20.06 19.57 47.53Q820-636 801-615l-6 6 16 17q4.8 5.13 8.4 10.63 3.6 5.5 3.6 11.37 0 5.29-2.29 10.59-2.29 5.29-8.39 11.34-9.15 8.31-21.74 8.69Q778-539 769-548l-17-17-42 42 16 17q9 9 9 21.47 0 12.46-8 20.53-9 9-21.5 9t-21.5-9l-16-16-126 128 15 16q9 8 9 20.45 0 12.44-9.05 21.5-9.06 8.3-21.5 8.67Q523-285 514-294l-14-15-42 43 14 14q8 9 8 21.47 0 12.46-8 20.53-9 9-21.5 9t-21.5-9l-13-13-42 42 12 13q9 9.07 9 21.53 0 12.47-8 20.47-9.07 9.17-21.53 9.58Q353-116 344-125l-13-13-6 7q-21.82 21.47-47.91 31.73Q251-89 222.46-89ZM174-359q5-11 8-19.5l3-8.5-22 56 3.5-8.5Q170-348 174-359Zm39-100q5-11 8-19.5l3-8.5-22 56 3.5-8.5Q209-448 213-459Zm40-100q5-11 8-19.5l3-8.5-22 56 3.5-8.5Q249-548 253-559Zm-31 409q18 0 34.5-7t29.5-20l478-485-180-183-31 31q13 42 6.5 77.5T521-669q-24 25-56 36t-66 4l-50-10-27 71 26 9q11 4 16.5 15.24 5.5 11.25 1.5 22.49Q362-509 351-503t-23 1l-28-10-18 44 24 8q11 4 16.5 15.24 5.5 11.25 1.5 22.49Q320-410 308.83-404T286-403l-26-9-17 44 20 7q11 4 16.5 14.83T281-324q-3.9 12-15.1 18-11.21 6-22.9 1l-22-8-56 143 6 4q11.33 8 24.37 12 13.03 4 26.63 4Zm243-348Z"/></svg></button>
   </div>
   <div class="bar" role="toolbar" aria-label="날씨와 오로라">
@@ -404,6 +409,7 @@ body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /* ---------- 기본 함수 ---------- */
 const PI = Math.PI, rad = d => d * PI / 180, MOB = document.documentElement.classList.contains('mob');      // 모바일 기기(터치 전용)
@@ -853,7 +859,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.Shad
       vec3 mR=normalize(cross(mD,vec3(0.0,1.0,0.0)));vec3 mU=cross(mR,mD);vec2 mp=vec2(dot(d,mR),dot(d,mU))/0.036;float mr=length(mp);
       float mIn=smoothstep(1.0,0.93,mr)*step(0.0,sd);float yy=sqrt(max(1.0-mp.y*mp.y,0.0));float cph=cos(uPh);
       float lit=uPh<3.14159?smoothstep(-0.06,0.06,mp.x-yy*cph):smoothstep(-0.06,0.06,-mp.x-yy*cph);
-      float ill=0.5-0.5*cph;float moonDisc=mIn*(0.04+0.96*lit)*mix(1.0,0.62,ill);
+      float ill=0.5-0.5*cph;float mar=smoothstep(0.46,0.05,length((mp-vec2(-0.22,0.28))*vec2(1.0,1.25)))*0.9+smoothstep(0.34,0.04,length(mp-vec2(0.24,0.12)))*0.8+smoothstep(0.3,0.03,length((mp-vec2(0.05,-0.3))*vec2(1.2,1.0)))*0.7+smoothstep(0.22,0.02,length(mp-vec2(-0.42,-0.12)))*0.6;float crs=0.0;float rim=0.0;vec3 CR[7];CR[0]=vec3(-0.12,-0.56,0.18);CR[1]=vec3(0.5,-0.34,0.13);CR[2]=vec3(0.36,0.5,0.12);CR[3]=vec3(-0.55,0.38,0.1);CR[4]=vec3(0.08,0.66,0.09);CR[5]=vec3(-0.4,-0.4,0.09);CR[6]=vec3(0.66,0.12,0.08);for(int k=0;k<7;k++){float q=length(mp-CR[k].xy)/CR[k].z;crs+=smoothstep(1.0,0.55,q);rim+=smoothstep(0.75,1.0,q)*smoothstep(1.35,1.0,q);}float tex=clamp(1.0-0.36*mar-0.42*crs+0.18*rim,0.4,1.12);float moonDisc=mIn*(0.04+0.96*lit*tex)*mix(1.0,0.62,ill);
       float disc=mix(sunDisc,moonDisc,uMoon);disc*=1.0-uDawn;
       vec2 cuv=d.xz/(d.y+0.16)*1.1+vec2(uT*0.006,uT*0.002);float n=fbm(cuv);
       float cl=smoothstep(0.5,0.74,n+0.06)*uCloud*smoothstep(0.015,0.16,d.y);
@@ -1091,6 +1097,18 @@ function updateForest(cx, cz) {
 }
 
 /* ---------- 동물: 사슴·너구리·토끼는 숲에서 뛰어나오거나 시냇가에서 물을 마시다 달아난다. 사람 가까이에는 오지 않는다 ---------- */
+function addPocket(model) {      // 가방 아래쪽 앞주머니: 등뼈에 붙여 몸과 함께 움직인다 (모델 좌표 기준, 가방 뒷면 z≈-0.205)
+  let sm = null; model.traverse(o => { if (o.isSkinnedMesh && !sm) sm = o; }); if (!sm || !spineB) return;
+  const i = sm.skeleton.bones.indexOf(spineB); if (i < 0) return;
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.135, 0.06, 3, 0.024), new THREE.MeshLambertMaterial({ color: '#8d7a48' }));
+  const flap = new THREE.Mesh(new RoundedBoxGeometry(0.212, 0.052, 0.072, 3, 0.02), new THREE.MeshLambertMaterial({ color: '#7a693c' }));
+  const tab = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.034, 0.08, 2, 0.008), new THREE.MeshLambertMaterial({ color: '#4a3f28' }));
+  body.position.set(0, 0, 0); flap.position.set(0, 0.048, -0.007); tab.position.set(0, 0.026, -0.01);
+  for (const m of [body, flap, tab]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  const T = new THREE.Matrix4().compose(new THREE.Vector3(0, 0.87, -0.226), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08, 0, 0)), new THREE.Vector3(1, 1, 1));
+  g.matrix.copy(sm.skeleton.boneInverses[i]).multiply(sm.bindMatrix).multiply(T); spineB.add(g);
+}
 function skin(m) { m.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshLambertMaterial(o.material.map ? { map: o.material.map } : { color: o.material.color }); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); }
 const SP = {
   deer:    { spray: 1, sc: 1.0,  run: 4.8, flee: 6.4, bank: 0.32, ps: 0.3,  kick: 8, prints: [[0.5, 0.11], [0.62, -0.1], [-0.42, 0.12], [-0.3, -0.11]] },
@@ -1107,12 +1125,26 @@ function rabTilt(d) {
   const [u0, v0] = RT[i], [u1, v1] = RT[i + 1], f = (u - u0) / (u1 - u0), e = f * f * (3 - 2 * f), th = rad(v0 + (v1 - v0) * e) * RT_SIGN;
   const r = d.root || (d.root = d.g.getObjectByName('root')); rtQ.setFromAxisAngle(rtX, th); r.quaternion.copy(rtQ); r.position.copy(rtP).applyQuaternion(rtQ).negate().add(rtP);      // 엉덩이 쪽을 축으로 돌린다
 }
+const DEER_DRINK = {      // 실제 사슴처럼: 뒷다리는 곧게 서 있고, 앞다리는 몸 아래로 모은 채 한쪽만 살짝 앞에, 엉덩이·꼬리는 움직이지 않는다
+  'fl_u.quaternion': [-0.655, 0, 0, 0.756], 'fr_u.quaternion': [-0.6, 0, 0, 0.8],
+  'fl_l.quaternion': [0.016, 0, 0, 1.0], 'fr_l.quaternion': [0.028, 0, 0, 1.0],
+};
+let stillDrink = null;
+function stillHind(c) {      // 물 마실 때는 목·머리만 천천히 움직이고 몸통·다리·꼬리는 한 자세로 멈춰 둔다
+  if (stillDrink) return stillDrink;
+  const tr = c.tracks.map(t => {
+    if (/^(neck|head)\./.test(t.name)) return t;
+    const n = t.getValueSize(), q = DEER_DRINK[t.name], v = q ? new THREE.Quaternion(...q).normalize().toArray() : Array.from(t.values.slice(0, n));
+    return new t.constructor(t.name, [0, c.duration], v.concat(v));
+  });
+  return stillDrink = new THREE.AnimationClip(c.name, c.duration, tr);
+}
 function makeCritter(name, gltf) {
   const clip = n => THREE.AnimationClip.findByName(gltf.animations, n), list = [];
   for (let i = 0; i < 2; i++) {
     const m = i === 0 ? gltf.scene : SkeletonUtils.clone(gltf.scene); skin(m);
     const g = new THREE.Group(); g.add(m); g.scale.setScalar(SP[name].sc * (i === 0 ? 1 : 0.86)); g.visible = false; scene.add(g);
-    const mx = new THREE.AnimationMixer(m), a = {}; for (const n of ['Bound', 'Drink', 'LookL', 'LookR']) a[n] = mx.clipAction(clip(n));
+    const mx = new THREE.AnimationMixer(m), a = {}; for (const n of ['Bound', 'Drink', 'LookL', 'LookR']) a[n] = mx.clipAction(n === 'Drink' && name === 'deer' ? stillHind(clip(n)) : clip(n));
     list.push({ g, mx, a, hop: 0, dur: clip('Bound').duration, sp: SP[name] });
   }
   SPEC[name] = list;
@@ -1198,8 +1230,64 @@ const dP = new THREE.Vector2(), dT = new THREE.Vector2();
 
 /* ---------- 새: 올빼미는 나무 꼭대기에 앉아 있다가 사람이 다가오면 날아가고, 독수리는 가끔 숲 위를 가로지른다 ---------- */
 const owl = { st: null, t: 0, next: 10 }, eagle = { on: false, t: 0, next: 26 };
+// 흰올빼미: 둥근 몸·얼굴판·노란 눈, 어깨에서 시작해 끝이 깃털처럼 갈라지는 넓은 날개, 몸과 날개 끝에 회색 반점
+function owlMesh(geo, base, spot, k, seed, spotAt) {
+  const g = geo.toNonIndexed(), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), a = new THREE.Color(base), b = new THREE.Color(spot), c = new THREE.Color();
+  let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let f = 0; f < n; f += 3) {
+    const cx = (p.getX(f) + p.getX(f + 1) + p.getX(f + 2)) / 3, cy = (p.getY(f) + p.getY(f + 1) + p.getY(f + 2)) / 3, cz = (p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2)) / 3;
+    c.copy(a).lerp(b, (spotAt ? spotAt(cx, cy, cz) : 0) * (rnd() < k ? 1 : 0)).multiplyScalar(0.94 + rnd() * 0.08);
+    for (let v = 0; v < 3; v++) { col[(f + v) * 3] = c.r; col[(f + v) * 3 + 1] = c.g; col[(f + v) * 3 + 2] = c.b; }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+}
+function wingGeo(side) {      // 날개 윤곽: 어깨(0)에서 바깥(x)으로, 앞전은 곧고 뒷전은 둥글며 끝은 깃 5개로 갈라진다
+  const sh = new THREE.Shape(), X = v => v * side; sh.moveTo(0, -0.07);
+  sh.quadraticCurveTo(X(0.3), -0.13, X(0.5), -0.1);
+  const tips = [[0.66, -0.06], [0.7, 0.0], [0.69, 0.06], [0.65, 0.11], [0.58, 0.15]];
+  let px = 0.5, pz = -0.1; for (const [tx, tz] of tips) { sh.lineTo(X(tx), tz); sh.lineTo(X(px + (tx - px) * 0.55 - 0.035), pz + (tz - pz) * 0.6 + 0.03); px = tx - 0.03; pz = tz; }
+  sh.quadraticCurveTo(X(0.42), 0.2, X(0.24), 0.17); sh.quadraticCurveTo(X(0.1), 0.15, 0, 0.1); sh.lineTo(0, -0.07);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1, curveSegments: 4 });
+  g.rotateX(Math.PI / 2); g.scale(1, 1, 1.45); g.translate(0, 0.011, 0.02); return g;
+}
+function buildOwl() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.rotation.x = 0.1;
+  const WH = '#f3f3f1', SP = '#8f949c';
+  const torso = owlMesh(new THREE.IcosahedronGeometry(0.2, 1).scale(0.9, 0.78, 1.3), WH, SP, 0.28, 11, (x, y, z) => (y > -0.02 && z > -0.12 ? 0.75 : 0)); body.add(torso);
+  const head = owlMesh(new THREE.IcosahedronGeometry(0.155, 1).scale(1.05, 0.95, 0.95), WH, SP, 0.18, 7, (x, y, z) => (y > 0.07 && z > -0.05 ? 0.6 : 0)); head.position.set(0, 0.13, -0.24); body.add(head);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.115, 10).scale(1.12, 0.92, 1), new THREE.MeshLambertMaterial({ color: '#fbfbf8' })); disc.position.set(0, 0.0, -0.142); disc.rotation.y = Math.PI; head.add(disc);
+  for (const sx of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.031, 10, 8), new THREE.MeshBasicMaterial({ color: '#f4c22e' })); eye.position.set(sx * 0.052, 0.022, -0.138); head.add(eye);
+    const pu = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), new THREE.MeshBasicMaterial({ color: '#111014' })); pu.position.set(sx * 0.054, 0.022, -0.162); head.add(pu);
+  }
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.045, 4), new THREE.MeshLambertMaterial({ color: '#3a3536', flatShading: true })); beak.rotation.x = -Math.PI / 2 - 0.5; beak.position.set(0, -0.025, -0.155); head.add(beak);
+  const tailS = new THREE.Shape(); tailS.moveTo(-0.07, 0); tailS.lineTo(-0.1, 0.16); tailS.lineTo(-0.035, 0.19); tailS.lineTo(0, 0.17); tailS.lineTo(0.035, 0.19); tailS.lineTo(0.1, 0.16); tailS.lineTo(0.07, 0);
+  const tg = new THREE.ExtrudeGeometry(tailS, { depth: 0.018, bevelEnabled: false }); tg.rotateX(Math.PI / 2);
+  const tail = owlMesh(tg, WH, SP, 0.35, 5, (x, y, z) => (Math.sin(z * 60) > 0.3 ? 0.8 : 0)); tail.position.set(0, 0.02, 0.2); tail.rotation.x = 0.08; body.add(tail);
+  for (const sx of [-1, 1]) { const foot = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.07, 5), new THREE.MeshLambertMaterial({ color: '#e9e8e4', flatShading: true })); foot.rotation.x = Math.PI / 2 + 0.3; foot.position.set(sx * 0.05, -0.12, 0.12); body.add(foot); }
+  const wings = [];
+  for (const side of [-1, 1]) {
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.14, 0.07, -0.06); body.add(pivot);
+    const w = owlMesh(wingGeo(side), WH, '#7d838c', 0.42, side > 0 ? 3 : 9, (x, y, z) => { const t = Math.abs(x) / 0.7; return t > 0.62 ? 1 : t > 0.3 && Math.sin(z * 70 + Math.abs(x) * 30) > 0.6 ? 0.55 : 0; });
+    pivot.add(w); wings.push({ pivot, side });
+  }
+  root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  return { root, body, head, wings };
+}
+function owlRig(o) {      // 애니메이션 믹서 대신: 천천히 크게 날갯짓하고, 몇 번에 한 번은 날개를 편 채 미끄러진다
+  let t = 0; const fly = { reset() { return this; }, play() { return this; } };
+  const pose = () => {
+    const cyc = t % 4.2, glide = cyc > 2.9, f = glide ? 0 : Math.sin(cyc / 2.9 * Math.PI * 2 * 3.2);
+    const a = glide ? 0.08 + 0.04 * Math.sin(t * 2) : 0.62 * f + 0.05, sweep = glide ? 0 : -0.12 * Math.cos(cyc / 2.9 * Math.PI * 2 * 3.2);
+    for (const w of o.wings) { w.pivot.rotation.z = w.side * a; w.pivot.rotation.y = w.side * sweep; }
+    o.body.position.y = glide ? 0 : -0.03 * f; o.head.rotation.x = 0.06 * f;
+  };
+  return { mixer: { update(dt) { t += dt; pose(); }, stopAllAction() {}, setTime(v) { t = v; pose(); } }, a: { Fly: fly, Sit: fly } };
+}
 function makeBirds(ow, eg) {
-  for (const [b, gl, sc, clips] of [[owl, ow, 1.3, ['Sit', 'Fly']], [eagle, eg, 0.72, ['Fly']]]) {
+  { const o = buildOwl(); owl.g = new THREE.Group(); owl.g.add(o.root); owl.g.scale.setScalar(1.3); owl.g.visible = false; scene.add(owl.g); const r = owlRig(o); owl.mx = r.mixer; owl.a = r.a; owl.mx.update(0); }
+  for (const [b, gl, sc, clips] of [[eagle, eg, 0.72, ['Fly']]]) {
     skin(gl.scene); gl.scene.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
     b.g = new THREE.Group(); b.g.add(gl.scene); b.g.scale.setScalar(sc); b.g.visible = false; scene.add(b.g);
     b.mx = new THREE.AnimationMixer(gl.scene); b.a = {}; for (const n of clips) b.a[n] = b.mx.clipAction(THREE.AnimationClip.findByName(gl.animations, n));
@@ -1284,8 +1372,8 @@ function birdTick(dt) {
 /* ---------- 매 프레임 ---------- */
 const TB = -3.6;                                             // 위쪽은 명언 자리로 비우고 캐릭터를 화면 아래쪽에 둔다
 const aP = new THREE.Vector3(), aL = new THREE.Vector3(); let prevT = 'morning', prevView = 'bird';
-/* ---------- 입김: 오로라 보기에서 숨을 내쉴 때만 나온다 ---------- */
-const NB = 90, brU = { uPx, uCol: { value: new THREE.Color('#d5dcf6') }, uOp: { value: 1 } };
+/* ---------- 입김: 오로라 보기에서는 크게, PC의 3인칭 후방뷰는 절반, 버드아이뷰는 아주 작게 나온다 (모바일은 오로라 보기만) ---------- */
+const NB = 120, brU = { uPx, uCol: { value: new THREE.Color('#d5dcf6') }, uOp: { value: 1 } };
 const brMat = new THREE.ShaderMaterial({ uniforms: brU, transparent: true, depthWrite: false,
   vertexShader: `attribute float aS;attribute float aA;uniform float uPx;varying float vA;
     void main(){vA=aA;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(aS*uPx/-mv.z,1.0,uPx*0.6);gl_Position=projectionMatrix*mv;}`,
@@ -1295,10 +1383,12 @@ const brMat = new THREE.ShaderMaterial({ uniforms: brU, transparent: true, depth
     }` });
 const br = ptObj(NB, brMat), bV = new Float32Array(NB * 3), brL = new Float32Array(NB), bT = new Float32Array(NB), bZ = new Float32Array(NB); br.p.renderOrder = 7;
 let bI = 0, brT = 0, brAcc = 0, brOut = false, brN = 0; const BR = { inh: 2.8, exh: 2.2, rest: 1.9 }, brP = new THREE.Vector3();
+let brK = 1, brSide = 1;
 function breath(dt) {
-  if (aurMode && aK > 0.6 && headB) {
+  brK = aurMode && aK > 0.6 ? 1 : MOB || aurMode ? 0 : view === 'bird' ? 0.32 : 0.5;
+  if (brK > 0 && headB && !gate.classList.contains('on')) {
     brT += dt; const cyc = BR.inh + BR.exh + BR.rest, t = brT % cyc, u = (t - BR.inh) / BR.exh;   // 들숨 → 날숨 → 잠깐 쉼
-    if (u > 0 && !brOut) { brOut = true; brN = (brN + 1) % 3; if (brN === 1) exhale(BR.exh); }      // 입김 3번 중 1번 숨소리 (오로라 뷰에 들어가 첫 숨부터)
+    if (u > 0 && !brOut) { brOut = true; brSide = Math.random() < 0.5 ? -1 : 1; brN = (brN + 1) % 3; if (brN === 1 && brK === 1) exhale(BR.exh); }      // 입김 3번 중 1번 숨소리 (오로라 뷰에 들어가 첫 숨부터)
     if (u <= 0) brOut = false;
     if (u > 0 && u < 1) {
       const flow = Math.sin(Math.PI * Math.pow(u, 0.6));          // 내쉬기 시작할 때 세고 끝으로 갈수록 약해진다
@@ -1308,8 +1398,9 @@ function breath(dt) {
       while (brAcc >= 1) {
         brAcc -= 1; const i = bI; bI = (bI + 1) % NB; const j = i * 3, v = (0.5 + Math.random() * 0.3) * (0.45 + 0.55 * flow), sd = 0.2 + Math.random() * 0.16;
         br.pos[j] = brP.x + (Math.random() - 0.5) * 0.015; br.pos[j + 1] = brP.y + (Math.random() - 0.5) * 0.012; br.pos[j + 2] = brP.z + (Math.random() - 0.5) * 0.015;
-        bV[j] = fx * v * 0.8 - fz * sd + (Math.random() - 0.5) * 0.12; bV[j + 1] = v * 0.42 + (Math.random() - 0.5) * 0.1; bV[j + 2] = fz * v * 0.8 + fx * sd + (Math.random() - 0.5) * 0.12;
-        brL[i] = 1; bT[i] = 1.6 + Math.random() * 1.0; bZ[i] = 0.6 + Math.random() * 0.8;
+        const lat = brK < 1 ? brSide * (0.1 + Math.random() * 0.12) : 0, fw = brK < 1 ? 0.4 : 0.8, up = brK < 1 ? 0.26 : 0;      // 뒤에서 볼 때는 머리에 가리지 않도록 위·옆으로 더 퍼지며 올라간다
+        bV[j] = fx * v * fw - fz * (sd + lat) + (Math.random() - 0.5) * 0.12; bV[j + 1] = v * 0.42 + up + (Math.random() - 0.5) * 0.1; bV[j + 2] = fz * v * fw + fx * (sd + lat) + (Math.random() - 0.5) * 0.12;
+        brL[i] = 1; bT[i] = 1.6 + Math.random() * 1.0; bZ[i] = (0.6 + Math.random() * 0.8) * brK;
       }
     }
   } else { brT = 0; brAcc = 0; brOut = false; brN = 0; }
@@ -1318,8 +1409,8 @@ function breath(dt) {
     const j = i * 3, dr = Math.exp(-dt * 1.5); brL[i] -= dt / bT[i];
     bV[j] *= dr; bV[j + 2] *= dr; bV[j + 1] += (0.07 - bV[j + 1]) * (1 - Math.exp(-dt * 1.6));
     br.pos[j] += bV[j] * dt; br.pos[j + 1] += bV[j + 1] * dt; br.pos[j + 2] += bV[j + 2] * dt;
-    const age = 1 - Math.max(brL[i], 0); br.s[i] = (0.045 + 0.2 * Math.sqrt(age)) * bZ[i];
-    br.a[i] = 0.17 * Math.min(age * 9, 1) * Math.pow(Math.max(brL[i], 0), 1.4);
+    const age = 1 - Math.max(brL[i], 0); br.s[i] = (0.045 + (brK < 1 ? 0.3 : 0.2) * Math.sqrt(age)) * bZ[i];
+    br.a[i] = (brK < 1 ? 0.24 : 0.17) * Math.min(age * 9, 1) * Math.pow(Math.max(brL[i], 0), 1.4);
   }
   const bg = br.g.attributes; bg.position.needsUpdate = bg.aS.needsUpdate = bg.aA.needsUpdate = true;
 }
@@ -1523,7 +1614,7 @@ function setVol(v) {
   volPop.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
   if (AC) { if (v > 0 && AC.state === 'suspended') AC.resume().catch(() => {}); master.gain.setTargetAtTime(VOL[v], AC.currentTime, 0.15); }
 }
-const SNDIC = ['M681-188q-17 12-35.5 22T607-148q-12 5-24.5 0T565-165q-5-11 .5-22t17.5-16q15-5 28.5-12t26.5-17L473-397v165q0 20-18.5 27.5T422-211L273-360H143q-13 0-21.5-8.5T113-390v-180q0-13 8.5-21.5T143-600h126L70-799q-9-9-8.5-21.5T71-842q9-9 21.5-9t21.5 9l721 721q9 9 9 21.5T835-78q-9 9-22 9t-22-9L681-188Zm92-293q0-93-52.5-168.5T583-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 130.5T833-481q0 38-7.5 75T802-334q-8 17-19.5 20.5T760-315q-11-5-16.5-14.5t.5-20.5q15-30 22-63t7-68ZM576-628q38 23 57.5 63.5T653-480v15q0 7-2 15-2 10-11 13t-17-5l-61-61q-5-5-7-10t-2-11v-91q0-9 7.5-13.5t15.5.5Zm-196-57q-5-5-5-11t5-11l42-42q14-14 32.5-6.5T473-728v100q0 10-9.5 13.5T447-618l-67-67Zm33 379v-150l-84-84H173v120h126l114 114Zm-42-192Z', 'M440-360H310q-13 0-21.5-8.5T280-390v-180q0-13 8.5-21.5T310-600h130l149-149q14-14 32.5-6.5T640-728v496q0 20-18.5 27.5T589-211L440-360Zm-100-60h127l113 109v-337L467-540H340v120Zm119-60Z', 'M360-360H230q-13 0-21.5-8.5T200-390v-180q0-13 8.5-21.5T230-600h130l149-149q14-14 32.5-6.5T560-728v496q0 20-18.5 27.5T509-211L360-360Zm380-120q0 52-26 94t-73 64q-8 4-14.5-1t-6.5-13v-289q0-8 6.5-13t14.5-1q47 22 73 65t26 94ZM500-648 387-540H260v120h127l113 109v-337ZM378-480Z', 'M780-481q0-94-52.5-169T590-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 131T840-481q0 111-61.5 201T616-149q-13 5-25.5.5T573-165q-5-11 0-22t17-16q85-34 137.5-109T780-481ZM280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360Zm380-120q0 52-26 94t-73 64q-8 4-14.5-1t-6.5-13v-289q0-8 6.5-13t14.5-1q47 22 73 65t26 94ZM420-648 307-540H180v120h127l113 109v-337ZM298-480Z'];
+const SNDIC = ['M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM724-437l-92 93q-9 9-21 9t-21-9q-9-9-9-21.5t9-21.5l92-92-93-92q-9-9-9-21t9-21q9-9 21.5-9t21.5 9l92 92 92-93q9-9 21-9t21 9q9 9 9 21.5t-9 21.5l-92 92 93 92q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9l-92-92Z', 'M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM615.1 -591.1A160 160 0 0 1 615.1 -368.9A30 30 0 0 1 571.9 -410.5A100 100 0 0 0 571.9 -549.5A30 30 0 0 1 615.1 -591.1Z', 'M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM615.1 -591.1A160 160 0 0 1 615.1 -368.9A30 30 0 0 1 571.9 -410.5A100 100 0 0 0 571.9 -549.5A30 30 0 0 1 615.1 -591.1ZM680.7 -680.6A270 270 0 0 1 680.7 -279.4A30 30 0 0 1 640.5 -323.9A210 210 0 0 0 640.5 -636.1A30 30 0 0 1 680.7 -680.6Z', 'M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM615.1 -591.1A160 160 0 0 1 615.1 -368.9A30 30 0 0 1 571.9 -410.5A100 100 0 0 0 571.9 -549.5A30 30 0 0 1 615.1 -591.1ZM680.7 -680.6A270 270 0 0 1 680.7 -279.4A30 30 0 0 1 640.5 -323.9A210 210 0 0 0 640.5 -636.1A30 30 0 0 1 680.7 -680.6ZM744.3 -771.1A380 380 0 0 1 744.3 -188.9A30 30 0 0 1 705.7 -234.9A320 320 0 0 0 705.7 -725.1A30 30 0 0 1 744.3 -771.1Z'];      // 0: 음소거(스피커+×), 1~3: 소리 물결 1~3개 (Material Rounded 스피커에 같은 굵기의 둥근 물결)
 const POPS = [['timeBtn', 'timePop'], ['viewBtn', 'viewPop'], ['spdBtn', 'spdPop'], ['sndBtn', 'volPop']];
 let popOpen = null;
 function placePop() {      // 옵션창을 누른 아이콘의 가로 중앙에 맞춘다 (화면 밖으로 나가지 않게)
@@ -1635,6 +1726,36 @@ function nextQuote() {      // 전체를 한 번씩 다 보여 준 뒤에 다시
   return qDeck.pop();
 }
 try { saved = JSON.parse(localStorage.getItem('walksound-quotes') || '[]'); } catch (e) {}
+// 명언을 눌렀을 때: 글자가 왼쪽부터 물결처럼 하나씩 금빛 가루가 되어 흩날리며 사라진다 (줄바꿈은 단어 단위 그대로)
+function wrapMagic(el, text, from, span, t0, n0) {
+  el.textContent = ''; let k = 0; const N = [...text.replace(/\s+/g, '')].length || 1;
+  text.split(/(\s+)/).forEach(tok => {
+    if (!tok) return; if (/^\s+$/.test(tok)) { el.appendChild(document.createTextNode(tok)); return; }
+    const w = document.createElement('span'); w.className = 'w';
+    for (const ch of tok) {
+      const c = document.createElement('span'), u = (n0 + k++) / t0, a = -Math.PI / 2 + (Math.random() - 0.35) * 1.5, r = 40 + Math.random() * 70;
+      c.className = 'c'; c.textContent = ch;
+      c.style.setProperty('--dx', (Math.cos(a) * r + 18).toFixed(0) + 'px'); c.style.setProperty('--dy', (Math.sin(a) * r - 10).toFixed(0) + 'px'); c.style.setProperty('--rot', ((Math.random() - 0.5) * 60).toFixed(0) + 'deg');
+      c.style.transitionDelay = (from + u * span + Math.random() * 0.18).toFixed(2) + 's'; c.dataset.d = from + u * span; w.appendChild(c);
+    }
+    el.appendChild(w);
+  });
+  return k;
+}
+function spawnDust(root) {      // 각 글자가 사라지는 순간 그 자리에서 빛가루가 위로 흩어진다
+  const cs = [...root.querySelectorAll('.c')], per = cs.length > 70 ? 1 : 2, R = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (R) return;
+  for (const c of cs) {
+    const b = c.getBoundingClientRect(); if (!b.width) continue; const d0 = parseFloat(c.dataset.d) * 1000;
+    for (let i = 0; i < per; i++) {
+      const p = document.createElement('i'), a = -Math.PI / 2 + (Math.random() - 0.4) * 1.9, r = 50 + Math.random() * 110, sz = 2 + Math.random() * 3.5;
+      p.className = 'dust'; p.style.setProperty('--s', sz.toFixed(1) + 'px'); p.style.transform = `translate(${b.left + Math.random() * b.width}px,${b.top + Math.random() * b.height}px)`; p.style.opacity = '0'; document.body.appendChild(p);
+      const x0 = b.left + Math.random() * b.width, y0 = b.top + b.height * (0.2 + Math.random() * 0.6), x1 = x0 + Math.cos(a) * r + 20, y1 = y0 + Math.sin(a) * r;
+      const an = p.animate([{ transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 0 }, { transform: `translate(${x0 + (x1 - x0) * 0.15}px,${y0 + (y1 - y0) * 0.15}px) scale(1.2)`, opacity: 1, offset: 0.12 }, { transform: `translate(${x1}px,${y1}px) scale(.2)`, opacity: 0 }], { duration: 1300 + Math.random() * 900, delay: d0 + Math.random() * 260, easing: 'cubic-bezier(.2,.7,.35,1)', fill: 'both' });
+      an.onfinish = () => p.remove();
+    }
+  }
+}
 // 단어마다 시간차를 두고 무작위 순서로 사라지게 한다
 function wrapWords(el, text, from, span) {
   el.textContent = '';
@@ -1653,7 +1774,7 @@ function quoteTick(dt) {
   }
   else if (qState === 'type') { const s = str(), n = Math.min([...s].length, Math.floor(qT / 0.0625)); const part = [...s].slice(0, n).join(''); if (tx.textContent !== part) tx.textContent = part; if (n === [...s].length) { el.classList.add('named'); qState = 'hold'; qT = 0; qHold = vMode ? 9 + Math.random() * 2 : 7 + Math.random() * 2; } }
   else if (qState === 'hold' && qT > qHold) { wrapWords(tx, str(), 0, 3.0); wrapWords(vMode ? vAuth : qName, vMode ? vCur.author : QUOTES[qI][1], 0, 3.0); el.classList.add('slow'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('scatter'))); qState = 'out'; qT = 0; }
-  else if (qState === 'gold' && qT > 3.4) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 25 + Math.random() * 15; }
+  else if (qState === 'gold' && qT > 4.2) { qEl.hidden = true; qEl.className = 'quote'; qState = 'idle'; qT = 0; qNext = 25 + Math.random() * 15; }
   else if (qState === 'out' && qT > 4.8) { el.hidden = true; el.className = vMode ? 'quote vpost' : 'quote'; vMode = false; qState = 'idle'; qT = 0; qNext = 25 + Math.random() * 15; }
 }
 qEl.addEventListener('click', () => {
@@ -1664,8 +1785,9 @@ qEl.addEventListener('click', () => {
     qPending = line; showFull(); return;
   }
   if (cur.star > 0.6 && view === 'rear') shoot(40 + Math.floor(Math.random() * 21), 3);      // 밤에 3인칭 후방·오로라 뷰에서 명언을 누르면 별똥별 40~60개가 3초 동안 쏟아진다 (첫 1초에 가장 많이)
-  wrapWords(qText, qStr(qI), 0.9, 1.6); wrapWords(qName, q[1], 0.9, 1.6); qEl.classList.add('named', 'gold'); qState = 'gold'; qT = 0;
-  requestAnimationFrame(() => requestAnimationFrame(() => qEl.classList.add('scatter')));
+  { const t1 = qStr(qI), t2 = q[1], T = [...(t1 + t2).replace(/\s+/g, '')].length; const n1 = wrapMagic(qText, t1, 0.75, 1.5, T, 0); wrapMagic(qName, t2, 0.75, 1.5, T, n1); }
+  qEl.classList.add('named', 'gold', 'magic'); qState = 'gold'; qT = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { qEl.classList.add('scatter'); spawnDust(qEl); }));
   if (!saved.includes(line)) addSaved(line);
   playHolo();
 });
@@ -2059,7 +2181,7 @@ let paused = false, last = 0;
 function frame(now) {
   if (paused) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  applyLook(1 - Math.exp(-dt * 2.2)); slowTick(dt); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt * slowK); birdTick(dt * slowK); shootTick(dt); fpsTick(now); idleTick(now);
+  applyLook(1 - Math.exp(-dt * 2.2)); slowTick(dt); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt); birdTick(dt); shootTick(dt); fpsTick(now); idleTick(now);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 const loader = new GLTFLoader();
@@ -2070,7 +2192,7 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
   ['Rock_A', 'Rock_B', 'Rock_C', 'Rock_D', 'Rock_E', 'Rock_F', 'Rock_G', 'Rock_H', 'Rock_I', 'Rock_J'].forEach(n => addKind(pr.scene.getObjectByName(n), 'rock'));
   trCache.clear(); gCache.clear(); gTint.clear(); gCx = 1e9; fCi = 1e9;      // 나무 크기를 알게 됐으니 땅(나무 아래 눈)을 다시 만든다
   const model = wk.scene; model.scale.setScalar(WS); model.rotation.y = PI; skin(model);
-  walker.add(model); headB = model.getObjectByName('head'); spineB = model.getObjectByName('spine');
+  walker.add(model); headB = model.getObjectByName('head'); spineB = model.getObjectByName('spine'); addPocket(model);
   mixer = new THREE.AnimationMixer(model); const clip = wk.animations[0]; clipDur = clip.duration; mixer.clipAction(clip).play();
   lamp = new THREE.SpotLight('#ffd9a8', 0, 8, 0.6, 0.95, 1.0); lamp.position.set(0, 1.55, -0.1); lamp.target.position.set(0, 0, -2.6); walker.add(lamp, lamp.target);
   resize(); setTarget('morning', true); applyLook(1);
@@ -2129,7 +2251,7 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
       gate.classList.remove('on'); hud.hidden = false; qbtn.hidden = false; document.getElementById('gbbtn').hidden = false; document.getElementById('uibtn').hidden = false; let i = 0; if (force) forceSp = force; if (noStream) { for (let k = 0; k < 400; k++) usedSt.add(k); crNext = Math.min(crNext, 2); }
       const hit = () => { if (!mode) return false; if (mode === 'owl') return owl.st === 'fly' && owl.t > 0.6; if (mode === 'owlsit') return owl.st === 'sit' && owl.g.position.z - pos.z > -11; if (mode === 'eagle') return eagle.on && eagle.t > eagle.dur * 0.47;
         return crEv && crEv.mode === mode && crEv.t > (mode === 'run' ? 3.4 : mode === 'flee' ? 0.9 : mode === 'look' ? 0.6 : mode === 'drink' ? 3 : 0); };
-      for (; i < sec * 30; i++) { if (force && !crEv) forceSp = force; slowTick(1 / 30); advance(1 / 30, false); world(1 / 30, false); critterTick(slowK / 30); birdTick(slowK / 30); if (hit()) break; }
+      for (; i < sec * 30; i++) { if (force && !crEv) forceSp = force; slowTick(1 / 30); advance(1 / 30, false); world(1 / 30, false); critterTick(1 / 30); birdTick(1 / 30); if (hit()) break; }
       renderer.render(scene, camera);
       return { t: +(i / 30).toFixed(1), mode: crEv && crEv.mode, sp: crEv && crEv.name, n: crEv && crEv.L.length, minDist: +minCr.toFixed(1), owl: owl.st, eagle: eagle.on, rel: crEv ? crEv.L.map(d => [+(d.g.position.x - pos.x).toFixed(1), +(d.g.position.z - pos.z).toFixed(1)]) : [] };
     },
