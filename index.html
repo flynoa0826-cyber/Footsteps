@@ -175,10 +175,10 @@ body.qshow #gbbtn,body.gbopen #gbbtn{visibility:hidden}
 .gbov[hidden]{display:none}
 .gbov.on{opacity:1}
 .gbcard{position:relative;width:520px;max-width:calc(100% - 32px);max-height:calc(100% - 40px);overflow:auto;box-sizing:border-box;padding:40px;border-radius:24px;color:#fff;font-family:"Pretendard Variable",Pretendard,sans-serif;
-  background:linear-gradient(160deg,rgba(255,255,255,calc(.07 + var(--gbtint,0) * .2)),rgba(178,173,242,.04)),rgba(22,20,44,var(--gbtint,0));
-  -webkit-backdrop-filter:blur(var(--gbblur,4px)) saturate(1.5) brightness(1.06);backdrop-filter:blur(var(--gbblur,4px)) saturate(1.5) brightness(1.06);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(178,173,242,.04)),rgba(10,8,30,var(--gbtint,0));
+  -webkit-backdrop-filter:blur(2px) saturate(1.6) brightness(var(--gbbr,1.04));backdrop-filter:blur(2px) saturate(1.6) brightness(var(--gbbr,1.04));
   box-shadow:inset 0 1px 2px rgba(255,255,255,.22),inset 0 0 24px rgba(255,255,255,.08),0 24px 64px rgba(2,0,15,.4);
-  transform:translateY(16px) scale(.98) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+  transform:translateY(16px) scale(.98) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
 .gbcard::-webkit-scrollbar{display:none}
 .gbov.on .gbcard{transform:translateY(0) scale(1) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .gbov.tilt .gbcard{transition:transform .25s ease-out}
@@ -236,7 +236,14 @@ body.qshow #gbbtn,body.gbopen #gbbtn{visibility:hidden}
 .gbtoast.on{opacity:1;transform:translate(-50%,0)}
 .gbtoast[hidden]{display:none}
 .gbtoast svg{width:18px;height:18px;fill:#9eebb8;flex:none}
-body.gbday .gbtoast{background:rgba(22,20,44,.55)}
+body.gbday .gbtoast{-webkit-backdrop-filter:blur(2px) saturate(1.6) brightness(.66);backdrop-filter:blur(2px) saturate(1.6) brightness(.66)}
+body.gbopen .quote{opacity:0!important;pointer-events:none}
+body.gbday .gbcard{text-shadow:0 1px 2px rgba(10,8,30,.28)}
+body.gbday .gbsub{color:rgba(255,255,255,.68)}
+body.gbday .gbsub .c{color:rgba(255,255,255,.8)}
+body.gbday .gbnotes li{color:rgba(255,255,255,.82)}
+body.gbday .gbf label{color:rgba(255,255,255,.88)}
+body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
 @media (max-width:560px),(pointer:coarse) and (hover:none){
   .gbov{align-items:flex-end}
   .gbcard{width:100%;max-width:100%;max-height:calc(100% - 24px);border-radius:24px 24px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));transform:translateY(40px)}
@@ -1678,9 +1685,47 @@ const subH = f => f.querySelector('.gbsub .h');
 function resetSubs() { for (const f of gbcard.querySelectorAll('.gbf')) { f.classList.remove('err'); const h = subH(f); h.textContent = isMobUI() ? h.dataset.mo : h.dataset.def; } document.getElementById('gbckL').classList.remove('err'); document.getElementById('gberr').hidden = true; }
 function fieldErr(id, msg) { const f = document.getElementById(id); f.classList.add('err'); subH(f).textContent = msg; }
 function formErr(msg) { document.getElementById('gberrT').textContent = msg; document.getElementById('gberr').hidden = false; }
+// 유리 굴절: 창 모양(둥근 사각형) 가장자리 띠에서 뒤 장면을 안쪽으로 휘게 하는 변위 지도를 만들어 backdrop-filter에 건다 (크롬 계열 브라우저)
+const GB_REFRACT = !!(navigator.userAgentData && navigator.userAgentData.brands.some(b => /Chromium/.test(b.brand))) || /Chrome\//.test(navigator.userAgent);
+function gbGlassMap(el) {
+  if (!GB_REFRACT) return;
+  const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (w < 10 || h < 10) return;
+  const cs = getComputedStyle(el), rad = parseFloat(cs.borderTopLeftRadius) || 24, band = Math.min(56, Math.min(w, h) * 0.18), flatB = parseFloat(cs.borderBottomLeftRadius) === 0;
+  const sc = 0.5, cw = Math.ceil(w * sc), ch = Math.ceil(h * sc), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(cw, ch), d = img.data;
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+    const x = (i + 0.5) / sc, y = (j + 0.5) / sc;
+    const H = flatB ? h + band * 3 : h;      // 아래가 화면 끝에 붙은 시트는 아래 가장자리를 휘게 하지 않는다
+    const qx = Math.abs(x - w / 2) - (w / 2 - rad), qy = Math.abs(y - H / 2) - (H / 2 - rad);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0), sdf = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rad;      // 안쪽은 음수
+    const dist = -sdf, t = Math.max(0, 1 - dist / band), k = t * t * (3 - 2 * t);      // 가장자리일수록 1
+    let nx = 0, ny = 0;
+    if (ox > 0 || oy > 0) { const L = Math.hypot(ox, oy) || 1; nx = Math.sign(x - w / 2) * ox / L; ny = Math.sign(y - H / 2) * oy / L; }
+    else if (qx > qy) nx = Math.sign(x - w / 2); else ny = Math.sign(y - H / 2);
+    const p = (j * cw + i) * 4; d[p] = 128 + nx * k * 127; d[p + 1] = 128 + ny * k * 127; d[p + 2] = 128; d[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const id = 'gbglass' + (el.id || 't'); let svg = document.getElementById('gbsvg');
+  if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'gbsvg'; svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none'; document.body.appendChild(svg); }
+  let f = document.getElementById(id); if (f) f.remove();
+  const url = cv.toDataURL();
+  svg.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-70" xChannelSelector="R" yChannelSelector="G" result="r"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-58" xChannelSelector="R" yChannelSelector="G" result="g"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-46" xChannelSelector="R" yChannelSelector="G" result="b"/>
+    <feColorMatrix in="r" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rr"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gg"/>
+    <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bb"/>
+    <feBlend in="rr" in2="gg" mode="screen" result="rg"/><feBlend in="rg" in2="bb" mode="screen"/>
+  </filter>`);
+  const br = el.style.getPropertyValue('--gbbr') || getComputedStyle(el).getPropertyValue('--gbbr') || '1.04';
+  const v = `url(#${id}) blur(2px) saturate(1.6) brightness(${br.trim() || 1.04})`;
+  el.style.backdropFilter = v; el.style.webkitBackdropFilter = v;
+}
 function setTone() {      // 밝은 낮 장면에서도 글자가 잘 읽히도록 유리 색을 조금 짙게
   const day = !(cur && cur.lamp > 0.5); document.body.classList.toggle('gbday', day);
-  gbov.style.setProperty('--gbdim', day ? '.4' : '.22'); gbcard.style.setProperty('--gbtint', day ? '.7' : '0'); gbcard.style.setProperty('--gbblur', day ? '16px' : '4px');
+  gbov.style.setProperty('--gbdim', day ? '.18' : '.22'); gbcard.style.setProperty('--gbtint', day ? '.12' : '0'); gbcard.style.setProperty('--gbbr', day ? '.62' : '1.04');
 }
 function setEye(show) { gbP.type = show ? 'text' : 'password'; const b = document.getElementById('gbeye'); b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기'); document.getElementById('gbeyeP').setAttribute('d', show ? IC_EYE_OFF : IC_EYE); }
 document.getElementById('gbeye').addEventListener('click', () => setEye(gbP.type === 'password'));
@@ -1688,7 +1733,7 @@ let gbLastFocus = null;
 function openGb() {
   if (typeof openPop === 'function') openPop(null); openSaved(false);
   gbLastFocus = document.activeElement; setTone(); resetSubs(); setEye(false); updCount();
-  gbov.hidden = false; document.body.classList.add('gbopen'); requestAnimationFrame(() => requestAnimationFrame(() => gbov.classList.add('on')));
+  gbov.hidden = false; document.body.classList.add('gbopen'); gbGlassMap(gbcard); requestAnimationFrame(() => requestAnimationFrame(() => gbov.classList.add('on')));
   setTimeout(() => (gbE.value ? gbB : gbE).focus({ preventScroll: true }), 60);
 }
 function closeGb() {
@@ -1754,9 +1799,11 @@ gbcard.addEventListener('submit', async e => {
   gbBusy = false; gbgo.removeAttribute('aria-busy'); gbgo.textContent = '남기기';
 });
 let toastT = 0;
+addEventListener('resize', () => { if (!gbov.hidden) gbGlassMap(gbcard); });
+new ResizeObserver(() => { if (!gbov.hidden) gbGlassMap(gbcard); }).observe(gbcard);
 function toast(msg) {
   const t = document.getElementById('gbtoast'); document.getElementById('gbtoastT').innerHTML = msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
-  setTone(); clearTimeout(toastT); t.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on')));
+  setTone(); clearTimeout(toastT); t.hidden = false; requestAnimationFrame(() => gbGlassMap(t)); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('on')));
   toastT = setTimeout(() => { t.classList.remove('on'); setTimeout(() => { t.hidden = true; }, 450); }, 4200);
 }
 
