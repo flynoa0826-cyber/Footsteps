@@ -1627,12 +1627,42 @@ function makeMusic() {
     musBuf = out; musMaking = false; musSync();
   }).catch(() => { musMaking = false; });
 }
-function musSync() {      // 오로라 뷰에 들어가면 2.5초에 걸쳐 커지고, 나가면 2.5초에 걸쳐 사라진다
-  if (!AC) return; if (!musBuf) { makeMusic(); return; }      // 소리를 켜면 미리 만들어 두어, 오로라 뷰에 들어가자마자 바로 커지기 시작한다
+const BGM_URL = './aurora_bgm.mp3', BGM_GAIN = 0.2; let bgmEl = null, bgmStopT = 0;      // 오로라 뷰 BGM (Cinematic Documentary — lexin_music). 기존 곡과 체감 음량(LUFS)을 맞춘 값
+// 조금씩 받기: 256KB(약 8초)씩 구간을 받아 이어 붙이고, 앞으로 20초 분량이 남아 있으면 더 받지 않는다. 끝까지 받으면 처음부터 다시 받아 이어 붙여 반복한다.
+// MediaSource를 쓸 수 없는 브라우저는 재생하면서 받는 일반 재생으로 대신한다.
+const BGM_CHUNK = 262144, BGM_AHEAD = 20, BGM_KEEP = 30; const bgm = { ms: null, sb: null, pos: 0, size: 0, busy: false, on: false };
+function bgmPump() {
+  if (!bgm.sb || bgm.busy || !bgm.on || bgm.sb.updating || bgm.ms.readyState !== 'open') return;
+  const ct = bgmEl.currentTime, br = bgm.sb.buffered, end = br.length ? br.end(br.length - 1) : 0;
+  if (br.length && br.start(0) < ct - BGM_KEEP) { bgm.sb.remove(0, ct - BGM_KEEP); return; }      // 이미 들은 부분은 버려 메모리를 아낀다
+  if (end - ct > BGM_AHEAD) return;
+  if (bgm.size && bgm.pos >= bgm.size) bgm.pos = 0;      // 반복: 처음부터 다시 받는다
+  bgm.busy = true; const from = bgm.pos, to = from + BGM_CHUNK - 1;
+  fetch(BGM_URL, { headers: { Range: 'bytes=' + from + '-' + to } }).then(r => { const cr = r.headers.get('content-range'); if (cr) bgm.size = +cr.split('/')[1]; return r.arrayBuffer(); })
+    .then(ab => { bgm.pos = from + ab.byteLength; if (!bgm.size && ab.byteLength < BGM_CHUNK) bgm.size = bgm.pos; bgm.busy = false; if (ab.byteLength) bgm.sb.appendBuffer(ab); })
+    .catch(() => { bgm.busy = false; });
+}
+function bgmMake() {
+  bgmEl = new Audio(); bgmEl.preload = 'none';
+  const MS = window.ManagedMediaSource || window.MediaSource;
+  if (MS && MS.isTypeSupported && MS.isTypeSupported('audio/mpeg')) {
+    bgm.ms = new MS(); if (window.ManagedMediaSource && MS === window.ManagedMediaSource) bgmEl.disableRemotePlayback = true;
+    bgm.ms.addEventListener('sourceopen', () => { bgm.sb = bgm.ms.addSourceBuffer('audio/mpeg'); bgm.sb.mode = 'sequence'; bgm.sb.addEventListener('updateend', bgmPump); bgmPump(); });
+    bgmEl.src = URL.createObjectURL(bgm.ms); bgmEl.addEventListener('timeupdate', bgmPump);
+  } else { bgmEl.loop = true; bgmEl.src = BGM_URL; }
+  AC.createMediaElementSource(bgmEl).connect(musG);
+}
+function musSync() {      // 오로라 뷰 BGM: 들어가면 2.5초에 걸쳐 커지고, 나가면 2.5초에 걸쳐 사라진 뒤 멈춘다. 오로라 뷰에 처음 들어갈 때까지는 아무것도 받지 않는다
+  if (!AC) return;
+  const on = aurMode && vol > 0;
   if (!musG) { musG = AC.createGain(); musG.gain.value = 0; musG.connect(master); }
-  const t = AC.currentTime, cur = musG.gain.value, to = aurMode ? 1 : 0;
-  if (aurMode && !musSrc) { musSrc = AC.createBufferSource(); musSrc.buffer = musBuf; musSrc.loop = true; musSrc.connect(musG); musSrc.start(); }
-  musG.gain.cancelScheduledValues(t); musG.gain.setValueAtTime(cur, t); musG.gain.linearRampToValueAtTime(to, t + MUS_FADE * Math.max(0.2, Math.abs(to - cur)));
+  if (on && !bgmEl) bgmMake();
+  if (!bgmEl) return;
+  clearTimeout(bgmStopT); bgm.on = on;
+  if (on) { bgmPump(); if (bgmEl.paused) bgmEl.play().catch(() => {}); }
+  const t = AC.currentTime, cur = musG.gain.value, to = on ? BGM_GAIN : 0;
+  musG.gain.cancelScheduledValues(t); musG.gain.setValueAtTime(cur, t); musG.gain.linearRampToValueAtTime(to, t + MUS_FADE * Math.max(0.2, Math.abs(to - cur) / BGM_GAIN));
+  if (!on) bgmStopT = setTimeout(() => { if (!(aurMode && vol > 0) && bgmEl) bgmEl.pause(); }, MUS_FADE * 1000 + 300);      // 멈추면 더 받지 않고, 다시 들어가면 이어서 재생한다
 }
 function startAudio() {
   if (AC) return true;
@@ -1650,7 +1680,6 @@ function startAudio() {
     const wg = AC.createGain(); wg.gain.value = 0.13;
     const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(wg.gain);
     ws.connect(wh); wh.connect(wf); wf.connect(wg); wg.connect(master); ws.start(); lfo.start();
-    musSync();
     return true;
   } catch (e) { AC = null; return false; }
 }
@@ -1660,7 +1689,7 @@ function setVol(v) {
   if (v > 0 && !startAudio()) v = 0;
   vol = v; sndOn = v > 0; document.getElementById('sndIc').setAttribute('d', SNDIC[v]); sndBtn.setAttribute('aria-label', '소리 ' + v + '단계'); sndBtn.setAttribute('aria-pressed', String(v > 0));
   volPop.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
-  if (AC) { if (v > 0 && AC.state === 'suspended') AC.resume().catch(() => {}); master.gain.setTargetAtTime(VOL[v], AC.currentTime, 0.15); }
+  if (AC) { if (v > 0 && AC.state === 'suspended') AC.resume().catch(() => {}); master.gain.setTargetAtTime(VOL[v], AC.currentTime, 0.15); } musSync();
 }
 const SNDIC = ['M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM724-437l-92 93q-9 9-21 9t-21-9q-9-9-9-21.5t9-21.5l92-92-93-92q-9-9-9-21t9-21q9-9 21.5-9t21.5 9l92 92 92-93q9-9 21-9t21 9q9 9 9 21.5t-9 21.5l-92 92 93 92q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9l-92-92Z', 'M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM615.1 -591.1A160 160 0 0 1 615.1 -368.9A30 30 0 0 1 571.9 -410.5A100 100 0 0 0 571.9 -549.5A30 30 0 0 1 615.1 -591.1Z', 'M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM615.1 -591.1A160 160 0 0 1 615.1 -368.9A30 30 0 0 1 571.9 -410.5A100 100 0 0 0 571.9 -549.5A30 30 0 0 1 615.1 -591.1ZM680.7 -680.6A270 270 0 0 1 680.7 -279.4A30 30 0 0 1 640.5 -323.9A210 210 0 0 0 640.5 -636.1A30 30 0 0 1 680.7 -680.6Z', 'M280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360ZM420-648 307-540H180v120h127l113 109v-337ZM615.1 -591.1A160 160 0 0 1 615.1 -368.9A30 30 0 0 1 571.9 -410.5A100 100 0 0 0 571.9 -549.5A30 30 0 0 1 615.1 -591.1ZM680.7 -680.6A270 270 0 0 1 680.7 -279.4A30 30 0 0 1 640.5 -323.9A210 210 0 0 0 640.5 -636.1A30 30 0 0 1 680.7 -680.6ZM744.3 -771.1A380 380 0 0 1 744.3 -188.9A30 30 0 0 1 705.7 -234.9A320 320 0 0 0 705.7 -725.1A30 30 0 0 1 744.3 -771.1Z'];      // 0: 음소거(스피커+×), 1~3: 소리 물결 1~3개 (Material Rounded 스피커에 같은 굵기의 둥근 물결)
 const POPS = [['timeBtn', 'timePop'], ['viewBtn', 'viewPop'], ['spdBtn', 'spdPop'], ['sndBtn', 'volPop']];
@@ -2324,7 +2353,7 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
     stream() { const k0 = Math.floor(-pos.z / SK), o = []; for (let k = k0; k < k0 + 8; k++) { const st = streamOf(k); if (st) o.push([k, +st.cx.toFixed(1), +st.cz.toFixed(1), +st.r.toFixed(2), +(st.cx - pathX(st.cz)).toFixed(1)]); } return o; },
     quotes(list) { saved = list; renderSaved(); openSaved(true); gate.classList.remove('on'); hud.hidden = false; qbtn.hidden = false; document.getElementById('gbbtn').hidden = false; document.getElementById('uibtn').hidden = false; return qlist.children.length; },
     setT(n) { setTarget(n, true); applyLook(1); },
-    mus() { return { buf: !!musBuf, src: !!musSrc, g: musG ? +musG.gain.value.toFixed(3) : null, t: AC ? +AC.currentTime.toFixed(2) : null }; },
+    mus() { return { bgm: bgmEl ? { ct: +bgmEl.currentTime.toFixed(2), paused: bgmEl.paused, pos: bgm.pos, size: bgm.size, buf: bgm.sb && bgm.sb.buffered.length ? [+bgm.sb.buffered.start(0).toFixed(1), +bgm.sb.buffered.end(bgm.sb.buffered.length - 1).toFixed(1)] : null } : null, buf: !!musBuf, src: !!musSrc, g: musG ? +musG.gain.value.toFixed(3) : null, t: AC ? +AC.currentTime.toFixed(2) : null }; },
     musWav() { if (!musBuf) return null; return [0, 1].map(c => Array.from(musBuf.getChannelData(c), x => Math.round(x * 32767))); },
     vol(v, open) { setVol(v); openVol(!!open); return [vol, sndBtn.textContent, AC ? +master.gain.value.toFixed(2) : null, [...volPop.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed'))]; },
     view(v) { setView(v, true); world(0, true); world(0, true); renderer.render(scene, camera); return [view, +camera.fov.toFixed(1), camera.position.toArray().map(n => +n.toFixed(1))]; },
