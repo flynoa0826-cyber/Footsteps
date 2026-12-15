@@ -708,14 +708,15 @@ for (let i = 0; i < 14; i++) {
   m.frustumCulled = false; m.renderOrder = -8.5; m.visible = false; scene.add(m); SH.push({ m, t: 0, life: 1, dir: new THREE.Vector3(), mv: new THREE.Vector3(), len: 20, w: 0.6 });
 }
 function shoot(n = 1) {
-  camera.getWorldDirection(shF); const yaw0 = Math.atan2(shF.x, -shF.z), el0 = Math.asin(clamp(shF.y, -1, 1));
+  camera.getWorldDirection(shF); const yaw0 = Math.atan2(shF.x, -shF.z), el0 = Math.asin(clamp(shF.y, -1, 1)), vh = rad(camera.fov / 2), hh = Math.atan(Math.tan(vh) * camera.aspect);
   for (let k = 0; k < n; k++) {
     const sh = SH.find(o => !o.m.visible); if (!sh) return;
-    const yaw = yaw0 + rad(-42 + Math.random() * 84), el = clamp(el0 + rad(4 + Math.random() * 28), rad(14), rad(72));
+    // 지금 화면에 보이는 범위 안에서만 생긴다 (세로 화면은 좌우가 좁다). 화면 가장자리 쪽에서 생기면 가운데 쪽으로 떨어진다
+    const ox = (Math.random() * 2 - 1) * 0.8 * hh, yaw = yaw0 + ox, el = clamp(el0 + (0.12 + Math.random() * 0.75) * vh, rad(14), rad(74));
     sh.dir.set(Math.sin(yaw) * Math.cos(el), Math.sin(el), -Math.cos(yaw) * Math.cos(el));
-    const side = Math.random() < 0.5 ? -1 : 1, tilt = rad(18 + Math.random() * 30);
+    const side = Math.abs(ox) < hh * 0.25 ? (Math.random() < 0.5 ? -1 : 1) : -Math.sign(ox), tilt = rad(18 + Math.random() * 30);
     shA.set(Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(side * Math.cos(tilt)); shA.y = -Math.sin(tilt); sh.mv.copy(shA).normalize();      // 비스듬히 아래로 떨어진다
-    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; sh.life = 0.45 + Math.random() * 1.0; sh.sp = 0.5 + Math.random() * 1.4; sh.t = -k * (0.08 + Math.random() * 0.3) - Math.random() * 0.15; sh.m.visible = true;      // 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기(지나가는 거리÷시간)도 하나하나 다르게
+    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; const kind = Math.random(); if (kind < 0.4) { sh.life = 0.32 + Math.random() * 0.2; sh.sp = 1.9 + Math.random() * 0.7; } else if (kind < 0.8) { sh.life = 0.7 + Math.random() * 0.3; sh.sp = 1.0 + Math.random() * 0.3; } else { sh.life = 1.5 + Math.random() * 0.5; sh.sp = 0.45 + Math.random() * 0.2; } sh.t = n > 1 ? -Math.random() * 1.5 : 0; sh.tv = Math.min(1, hh / rad(30)); sh.m.visible = true;      // 빠른 것 40%·보통 40%·느린 것 20%. 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기도 하나하나 다르게. 여러 개면 1.5초 안에 함께 쏟아진다
   }
 }
 function shootTick(dt) {
@@ -724,7 +725,7 @@ function shootTick(dt) {
   for (const sh of SH) {
     if (!sh.m.visible) continue; sh.t += dt; if (sh.t < 0) { sh.m.material.uniforms.uA.value = 0; continue; }
     const k = sh.t / sh.life; if (k >= 1) { sh.m.visible = false; continue; }
-    const R = 280, head = shP.copy(sh.dir).multiplyScalar(R).addScaledVector(sh.mv, R * 0.16 * (sh.sp || 1) * k), tl = sh.len * Math.min(1, k * 3);
+    const R = 280, head = shP.copy(sh.dir).multiplyScalar(R).addScaledVector(sh.mv, R * 0.16 * (sh.sp || 1) * (sh.tv || 1) * k), tl = sh.len * Math.min(1, k * 3);
     shA.copy(head).addScaledVector(sh.mv, -tl); shB.copy(sh.mv).cross(shF).normalize().multiplyScalar(sh.w * 0.5);
     const a = sh.m.geometry.attributes.position.array, P4 = [shA.clone().sub(shB), shA.clone().add(shB), head.clone().sub(shB), head.clone().add(shB)];
     P4.forEach((v, i) => { v.add(shCam); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; }); sh.m.geometry.attributes.position.needsUpdate = true;
@@ -1008,11 +1009,12 @@ function birdTick(dt) {
     owl.next -= dt;
     if (owl.next <= 0 && tName !== 'evening' && tName !== 'night') owl.next = 3;
     if (owl.next <= 0) { const side = Math.random() < 0.5 ? -1 : 1; owl.st = 'fly'; owl.t = 0;
-      owl.p0 = new THREE.Vector3(pos.x + side * 22, pos.y + 3.4 + Math.random() * 0.6, pos.z - 6 - Math.random() * 2); owl.p1 = new THREE.Vector3(pos.x - side * 22, pos.y + 4.2 + Math.random() * 0.6, pos.z - 11 - Math.random() * 3);      // 버드아이뷰와 후방뷰 모두에서 보이는 높이와 거리
+      const near = view === 'bird' ? 0.45 : 1;      // 버드아이뷰는 화면 위쪽이 가까워서 경로만 앞으로 당긴다 (카메라가 높아 작게 보인다)
+      owl.p0 = new THREE.Vector3(pos.x + side * 30, pos.y + 6.6 + Math.random() * 0.6, pos.z - (18 + Math.random() * 3) * near); owl.p1 = new THREE.Vector3(pos.x - side * 30, pos.y + 7.2 + Math.random() * 0.6, pos.z - (24 + Math.random() * 4) * near);      // 높고 멀리: 실루엣 위주로 보이게 (후방뷰·버드아이뷰 화면 안에 들어오는 높이)
       owl.dur = owl.p0.distanceTo(owl.p1) / 6; owl.g.rotation.y = Math.atan2(-(owl.p1.x - owl.p0.x), -(owl.p1.z - owl.p0.z)); owl.g.visible = true; owl.mx.stopAllAction(); owl.a.Fly.reset().play(); }
   } else {
     owl.t += dt; owl.mx.update(dt); const u = owl.t / owl.dur;
-    owl.g.position.lerpVectors(owl.p0, owl.p1, u); owl.g.position.y += 0.4 * Math.sin(u * 7);
+    owl.g.position.lerpVectors(owl.p0, owl.p1, u); owl.g.position.y += 0.5 * Math.sin(u * 7);
     if (u >= 1) { owl.g.visible = false; owl.st = null; owl.next = 35 + Math.random() * 45; }
   }
   if (!eagle.on) {
@@ -1043,11 +1045,12 @@ const brMat = new THREE.ShaderMaterial({ uniforms: brU, transparent: true, depth
     #include <colorspace_fragment>
     }` });
 const br = ptObj(NB, brMat), bV = new Float32Array(NB * 3), brL = new Float32Array(NB), bT = new Float32Array(NB), bZ = new Float32Array(NB); br.p.renderOrder = 7;
-let bI = 0, brT = 0, brAcc = 0, brOut = false, brPick = []; const BR = { inh: 2.8, exh: 2.2, rest: 1.9 }, brP = new THREE.Vector3();
+let bI = 0, brT = 0, brAcc = 0, brOut = false, brN = 0; const BR = { inh: 2.8, exh: 2.2, rest: 1.9 }, brP = new THREE.Vector3();
 function breath(dt) {
   if (aurMode && aK > 0.6 && headB) {
     brT += dt; const cyc = BR.inh + BR.exh + BR.rest, t = brT % cyc, u = (t - BR.inh) / BR.exh;   // 들숨 → 날숨 → 잠깐 쉼
-    if (u > 0 && !brOut) { brOut = true; if (!brPick.length) { const k = 1 + (Math.random() < 0.5 ? 1 : 0), ix = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, k); brPick = [0, 1, 2, 3, 4].map(n => ix.includes(n)); } if (brPick.shift()) exhale(BR.exh); }      // 숨 5번 중 1~2번만 소리 if (u <= 0) brOut = false;
+    if (u > 0 && !brOut) { brOut = true; brN = (brN + 1) % 3; if (brN === 1) exhale(BR.exh); }      // 입김 3번 중 1번 숨소리 (오로라 뷰에 들어가 첫 숨부터)
+    if (u <= 0) brOut = false;
     if (u > 0 && u < 1) {
       const flow = Math.sin(Math.PI * Math.pow(u, 0.6));          // 내쉬기 시작할 때 세고 끝으로 갈수록 약해진다
       brAcc += dt * 34 * flow;
@@ -1060,7 +1063,7 @@ function breath(dt) {
         brL[i] = 1; bT[i] = 1.6 + Math.random() * 1.0; bZ[i] = 0.6 + Math.random() * 0.8;
       }
     }
-  } else { brT = 0; brAcc = 0; brOut = false; }
+  } else { brT = 0; brAcc = 0; brOut = false; brN = 0; }
   for (let i = 0; i < NB; i++) {
     if (brL[i] <= 0) { br.a[i] = 0; continue; }
     const j = i * 3, dr = Math.exp(-dt * 1.5); brL[i] -= dt / bT[i];
@@ -1175,7 +1178,7 @@ function exhale(dur) {      // 내쉬는 숨소리: 넓은 대역의 부드러�
   const t = AC.currentTime, src = AC.createBufferSource(); src.buffer = brBuf;
   const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450; hp.Q.value = 0.4;
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1900, t); lp.frequency.linearRampToValueAtTime(1100, t + dur); lp.Q.value = 0.3;
-  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.28); g.gain.setTargetAtTime(0, t + 0.5, dur / 3.2);
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.075, t + 0.28); g.gain.setTargetAtTime(0, t + 0.5, dur / 3.2); sndLog.exh = (sndLog.exh || 0) + 1;
   src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.8);
 }
 // 오로라 뷰 음악: 단조로운 우주 분위기 곡. 16초 한 바퀴를 미리 만들어 이음매 없이 반복한다
@@ -1500,6 +1503,11 @@ fetch('./models.json?v=21').then(r => r.json()).then(m => Promise.all(['props', 
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   window.__walk = {
+    shCheck() {      // 명언을 누른 직후부터 별똥별이 모두 사라질 때까지, 하나하나 화면 안에 보였던 시간 비율 (시험용)
+      const rec = SH.map(() => [0, 0]), v = new THREE.Vector3(); let launched = SH.filter(o => o.m.visible).length;
+      for (let i = 0; i < 80; i++) { shootTick(0.05); SH.forEach((o, k) => { if (!o.m.visible || o.t < 0) return; const a = o.m.geometry.attributes.position.array; v.set((a[6] + a[9]) / 2, (a[7] + a[10]) / 2, (a[8] + a[11]) / 2).project(camera); rec[k][0]++; if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) rec[k][1]++; }); }
+      const used = rec.filter(r => r[0] > 0); const spd = SH.filter((o, k) => rec[k][0] > 0).map(o => Math.round(0.16 * (o.sp || 1) * (o.tv || 1) / o.life * 57.3)); return { launched, degPerSec: spd, shown: used.filter(r => r[1] / r[0] > 0.5).length, frac: used.map(r => +(r[1] / r[0]).toFixed(2)) };
+    },
     crPos() { return crEv ? crEv.L.map(d => [d.g.position.x, d.g.position.z, d.mx ? d.mx.time : 0]) : null; },
     eaglePos() { return eagle.on ? [eagle.g.position.x, eagle.g.position.z, eagle.t] : null; },
     slow(v) { if (v !== undefined) slowK = v; return +slowK.toFixed(3); },
