@@ -1398,7 +1398,9 @@ function birdTick(dt) {
     eagle.next -= dt;
     if (eagle.next <= 0 && tName === 'night') eagle.next = 3;      // 독수리는 심야에 날지 않는다
     if (eagle.next <= 0) { const side = Math.random() < 0.5 ? -1 : 1; eagle.on = true; eagle.t = 0; eagle.side = side; sndLog.flights++; eagle.n = (eagle.n || 0) + 1; if (!eagle.cryAt) eagle.cryAt = 1 + Math.floor(Math.random() * 3); eagle.cry = eagle.n === eagle.cryAt ? 0.35 + Math.random() * 0.2 : -1; if (eagle.n >= 3) { eagle.n = 0; eagle.cryAt = 0; }      // 세 번 날 때 그중 한 번만 운다
-      eagle.p0 = new THREE.Vector3(pos.x + side * 32, pos.y + 11, pos.z - 9 - Math.random() * 3); eagle.p1 = new THREE.Vector3(pos.x - side * 32, pos.y + 11, pos.z - 20 - Math.random() * 5);
+      const eh = view === 'bird' ? 6 : 7, ev3 = new THREE.Vector3(); let ed = 30;      // 화면 안(위쪽)에 보이는 거리를 골라 그 위를 가로지른다. 예전 경로는 화면 위로 벗어나 그림자만 보였다
+      for (const d of (view === 'bird' ? [46, 38, 30, 24, 18, 14, 8, 3, -2] : [10, 13, 16, 20, 24, 30, 38, 46])) { ev3.set(pos.x, pos.y + eh, pos.z - d).project(camera); if (ev3.z < 1 && ev3.y < 0.74 && ev3.y > 0.05) { ed = d; break; } }
+      eagle.p0 = new THREE.Vector3(pos.x + side * 32, pos.y + eh, pos.z - ed + 3); eagle.p1 = new THREE.Vector3(pos.x - side * 32, pos.y + eh, pos.z - ed - 4 - Math.random() * 3);
       eagle.dur = eagle.p0.distanceTo(eagle.p1) / 8.5; eagle.g.rotation.y = Math.atan2(-(eagle.p1.x - eagle.p0.x), -(eagle.p1.z - eagle.p0.z)); eagle.g.visible = true; eagle.a.Fly.reset().play(); eagle.a.Fly.timeScale = 0.75; }
   } else {
     eagle.t += dt; eagle.mx.update(dt); const u = eagle.t / eagle.dur;
