@@ -570,7 +570,7 @@ if (AO) {      // 틈새 그늘: 장면을 먼저 그려 깊이를 얻고, 주�
     const j = fract(fract(dot(floor(px), vec2(0.06711056, 0.00583715))).mul(52.9829189)).toVar(), M = 40, N = 20, len = tmin(D, M).toVar(), s = float(0).toVar(), sw = float(0.0001).toVar(), g = float(0).toVar();
     for (let i = 0; i < N; i++) { const q = o.add(dir.mul(len.mul(j.add(i).div(N)))).toVar(), c = uSm.mul(vec4(q, 1)).toVar(), uv = c.xyz.div(c.w).toVar(), w = GL ? uv.xy : vec2(uv.x, uv.y.oneMinus()); const lit = T.texture(dt, w).compare(uv.z.sub(0.001)); const dn = exp(tmax(q.y.sub(uWk.y), 0).mul(-0.1)).toVar(); s.addAssign(float(lit).mul(dn)); sw.addAssign(dn); }
     const L = tlen(uLp.sub(o)).toVar(), a = tmax(L.sub(1.2), 0).toVar(), b = tmax(tmin(D, L.add(7)).sub(a), 0).toVar();
-    for (let i = 0; i < 12; i++) { const q = o.add(dir.mul(a.add(b.mul(j.add(i).div(12))))).sub(uLp).toVar(), l = tmax(tlen(q), 0.05).toVar(); g.addAssign(ss(0.85, 0.99, dot(q.div(l), uLd)).div(l.mul(l).mul(0.5).add(0.6)).mul(ss(8, 3, l))); }
+    for (let i = 0; i < 12; i++) { const q = o.add(dir.mul(a.add(b.mul(j.add(i).div(12))))).sub(uLp).toVar(), l = tmax(tlen(q), 0.05).toVar(); g.addAssign(ss(0.8, 0.99, dot(q.div(l), uLd)).div(l.mul(l).mul(0.5).add(0.6)).mul(ss(8, 3, l))); }
     const ph = tpow(saturate(dot(dir, uSunD).mul(0.5).add(0.5)), 4).mul(1.3).add(0.06);
     return vec4(ss(0.25, 1, s.div(sw)).mul(sw.div(N)).mul(ss(3, 26, len)).mul(ph).mul(ss(200, 60, D).mul(0.6).add(0.4)), g.div(12).mul(b), z, 1);
   })();
@@ -639,6 +639,7 @@ const snowH = Fn(([p, fw, gr]) => {      // 눈 표면의 잔잔한 높이: 완�
   const wind = vec2(p.x.mul(WX).add(p.y.mul(WZ)), p.y.mul(WX).sub(p.x.mul(WZ))), drift = gn(vec2(wind.x.mul(1.5).add(gn(p.mul(0.6)).mul(1.6)), wind.y.mul(0.4))).mul(0.03).mul(gr).mul(ss(0.05, 0.45, gn(p.mul(0.13).add(7))));      // 바람이 쓸고 간 흔적은 드문드문, 흐릿하게
   return o(0.9, 0.8, 0.6, 0.05).add(drift).add(o(2.6, 0.31, 0.95, 0.015)).add(o(7.5, 0.9, -0.436, 0.0042)).add(o(23, 0.8, 0.6, 0.0036)).add(o(61, 0.45, 0.893, 0.0024)).add(o(150, -0.62, 0.785, 0.0013));
 }).setLayout({ name: 'snowH', type: 'float', inputs: [{ name: 'p', type: 'vec2' }, { name: 'fw', type: 'float' }, { name: 'gr', type: 'float' }] });
+const uGrd = U(1);      // 땅의 결 세기: 빛이 낮게 깔리는 새벽·저녁에는 결이 도드라져 천처럼 보이므로 줄인다
 const snP = q => vec2(q.x.add(q.y.mul(0.62)), q.z.sub(q.y.mul(0.47)));
 function snowN(N, q, gr, k = 1) {      // 결을 따라 면의 방향을 살짝 흔든다. [방향, 높이]
   const p = snP(q).toVar(), fw = tmax(tlen(T.dFdx(p)), tlen(T.dFdy(p))).toVar(), e = tmax(fw.mul(0.7), 0.004).toVar(), h = snowH(p, fw, float(gr)).toVar(), gx = snowH(p.add(vec2(e, 0)), fw, float(gr)).sub(h).div(e), gy = snowH(p.add(vec2(0, e)), fw, float(gr)).sub(h).div(e);
@@ -758,7 +759,7 @@ if (GPU) {
   const nor = (N, D) => normalize(normalize(N).add(vec3(D.y.negate(), 0, D.z.negate())));
   const surf = (m, N, D, tint) => {      // 길·눈밭: 발자국 기울기에 눈의 결을 더한다
     const n0 = nor(N, D);
-    const s = snowN(n0, vec3(WP.x, 0, WP.z), 1, 1); m.normalNode = T.transformNormalToView(s.n); m.colorNode = vec4(tint.mul(mix(vec3(0.94, 0.96, 1), vec3(1), ss(-0.022, 0.012, s.h))), 1); m.outputNode = litOut({ inst: false, amp: 0.55 }, true, { n: s.n, q: vec3(WP.x, 0, WP.z) });
+    const s = snowN(n0, vec3(WP.x, 0, WP.z), 1, uGrd); m.normalNode = T.transformNormalToView(s.n); m.colorNode = vec4(tint.mul(mix(vec3(0.94, 0.96, 1), vec3(1), ss(-0.022, 0.012, s.h))), 1); m.outputNode = litOut({ inst: false, amp: 0.55 }, true, { n: s.n, q: vec3(WP.x, 0, WP.z) });
   };
   { const D = dAt(WP.xz).toVar(); surf(gMat, T.normalLocal, D, pitTint(D)); const q = tabs(WP.xz.sub(uPc)); gMat.maskNode = q.x.lessThan(PW / 2 - 0.03).and(q.y.lessThan(PD / 2 - 0.03)).not(); }
   // 인물 둘레 4m × 8m는 2cm 간격의 촘촘한 땅으로 바꿔, 발자국이 실제 모양으로 파이고 가장자리가 솟는다
@@ -769,7 +770,7 @@ if (GPU) {
   patch = new THREE.Mesh(pg, pm); patch.receiveShadow = true; patch.frustumCulled = false; scene.add(patch);
   gFill = () => { const p = gPos.array, n = gGeo.attributes.normal.array, a = gH.value.array, b = gC.value.array; for (let i = 0; i < GN; i++) { const k = i * 3, m = i * 4; a[m] = p[k + 1]; a[m + 1] = n[k]; a[m + 2] = n[k + 1]; a[m + 3] = n[k + 2]; b[m] = gCol[k]; b[m + 1] = gCol[k + 1]; b[m + 2] = gCol[k + 2]; } gH.value.needsUpdate = gC.value.needsUpdate = true; uGc.value.set(ground.position.x, ground.position.z); };
 }
-if (!GPU) { const q = vec3(WP.x, 0, WP.z), s = snowN(varying(T.normalLocal), q, 1, 1); gMat.normalNode = T.transformNormalToView(s.n); gMat.outputNode = litOut({ inst: false, amp: 0.55 }, true, { n: s.n, q }); }
+if (!GPU) { const q = vec3(WP.x, 0, WP.z), s = snowN(varying(T.normalLocal), q, 1, uGrd); gMat.normalNode = T.transformNormalToView(s.n); gMat.outputNode = litOut({ inst: false, amp: 0.55 }, true, { n: s.n, q }); }
 const ground = new THREE.Mesh(gGeo, gMat); ground.receiveShadow = true; ground.frustumCulled = false; scene.add(ground);
 const LS = 72, WN = 3 * LS, wPos = new Float32Array(WN * 3 * 3), wUv = new Float32Array(WN * 3 * 2), wGeo = new THREE.BufferGeometry();
 const wR = new Float32Array(WN * 3); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setAttribute('uv', new THREE.BufferAttribute(wUv, 2)); wGeo.setAttribute('aR', new THREE.BufferAttribute(wR, 1));
@@ -972,14 +973,15 @@ if (GPU) {
     const fl = sd.mul(80).add(t.mul(sd.mul(2.2).add(1.3))), want = vec3(W.x, 0, W.y).mul(g.mul(3.4).add(0.35)).add(cu.mul(g.mul(1.1).add(0.28))).add(vec3(sin(fl), 0, cos(fl.mul(0.83))).mul(0.22)).sub(vec3(0, sd.mul(0.55).add(0.55), 0)).toVar();
     const wr = p.sub(uWk), wk = exp(dot(wr, wr).mul(-1.6)).toVar();      // 걷는 사람이 지나가며 밀어내는 바람
     const gy = gAt(gH, gWt(p.xz)).x.toVar();
+    const hg = tmax(p.y.sub(gy), 0).toVar(), calm = saturate(g).oneMinus(); want.assign(want.mul(mix(vec3(1), vec3(ss(0, 1.4, hg).mul(0.6).add(0.4), ss(0, 0.6, hg).mul(0.5).add(0.5), ss(0, 1.4, hg).mul(0.6).add(0.4)), calm)));      // 땅 가까이에서는 바람이 약해져 천천히 내려앉는다
     If(rest.greaterThan(0), () => {
-      rest.subAssign(dt); p.y.assign(gy.add(0.012));
-      If(g.greaterThan(sd.mul(0.6).add(0.55)), () => { rest.assign(0); v.assign(vec3(W.x, 0, W.y).mul(g.mul(2.2)).add(vec3(0, sd.mul(0.9).add(0.5), 0))); p.y.addAssign(0.03); }).ElseIf(rest.lessThanEqual(0), () => {
+      rest.subAssign(dt); v.mulAssign(exp(dt.mul(-9))); p.x.addAssign(v.x.mul(dt)); p.z.addAssign(v.z.mul(dt)); p.y.assign(gy.add(0.012));      // 닿은 뒤에도 가던 방향으로 조금 미끄러지며 멎는다
+      If(g.greaterThan(sd.mul(0.6).add(0.55)), () => { rest.assign(-0.3); v.assign(vec3(W.x, 0, W.y).mul(g.mul(2.2)).add(vec3(0, sd.mul(0.9).add(0.5), 0))); p.y.addAssign(0.03); }).ElseIf(rest.lessThanEqual(0), () => {
         rest.assign(0); p.x.assign(u.c.x.add(T.hash(instanceIndex.add(T.uint(t.mul(60)))).sub(0.5).mul(BXg))); p.z.assign(u.c.y.add(T.hash(instanceIndex.add(T.uint(t.mul(60))).add(77777)).sub(0.5).mul(BZg))); p.y.assign(gAt(gH, gWt(p.xz)).x.add(BYg)); v.assign(want);
       });
     }).Else(() => {
       v.addAssign(want.sub(v).mul(exp(dt.mul(-2.1)).oneMinus())); v.addAssign(normalize(wr.add(0.001)).mul(1.4).add(u.wv.mul(0.8)).sub(v).mul(wk).mul(exp(dt.mul(-6)).oneMinus()));
-      p.addAssign(v.mul(dt)); If(p.y.lessThan(gy.add(0.012)), () => { p.y.assign(gy.add(0.012)); v.assign(vec3(0)); rest.assign(sd.mul(3).add(0.8)); });
+      rest.assign(tmin(rest.add(dt), 0)); p.addAssign(v.mul(dt)); If(p.y.lessThan(gy.add(0.012)), () => { p.y.assign(gy.add(0.012)); v.y.assign(0); rest.assign(sd.mul(3).add(0.8)); });
     });
     const o = vec2(p.x, p.z).sub(u.c), wn = floor(o.div(vec2(BXg, BZg)).add(0.5)).toVar(); If(tabs(wn.x).add(tabs(wn.y)).greaterThan(0.5), () => { p.x.subAssign(wn.x.mul(BXg)); p.z.subAssign(wn.y.mul(BZg)); const ng = gAt(gH, gWt(p.xz)).x; p.y.addAssign(ng.sub(gy).mul(u.first.oneMinus())); });      // 보이는 범위를 따라 돌려 쓴다
     P.assign(vec4(p, rest)); V.assign(vec4(v, sd));
@@ -987,13 +989,13 @@ if (GPU) {
   const lift = Fn(() => { const P = sp.element(instanceIndex), p = P.xyz.toVar(); p.y.assign(gAt(gH, gWt(p.xz)).x.add(T.hash(instanceIndex.add(991)).mul(BYg))); P.assign(vec4(p, 0)); })().compute(N);      // 처음 한 번: 땅 위로 고르게 띄운다
   const quad = n => ptGeo((() => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); return g; })(), n);
   const Pp = sp.element(instanceIndex), Vv = sv.element(instanceIndex), sd = Vv.w, sz0 = sd.mul(sd).mul(sd).mul(0.05).add(0.022);
-  const VO = Fn(() => {      // 움직인 만큼 길게 늘어난 눈송이 (카메라 셔터가 열린 동안의 흔적)
-    const wp = Pp.xyz, c0 = T.cameraProjectionMatrix.mul(T.cameraViewMatrix.mul(vec4(wp, 1))).toVar(), c1 = T.cameraProjectionMatrix.mul(T.cameraViewMatrix.mul(vec4(wp.sub(Vv.xyz.mul(0.022)), 1))).toVar();
+  const VO = Fn(() => {      // 움직인 만큼 길게 늘어난 눈송이 (카메라 셔터가 열린 동안의 흔적). 땅에 닿으면 0.4~0.9초에 걸쳐 가라앉으며 눈밭에 스며든다(mel)
+    const mel = select(Pp.w.greaterThan(0), ss(sd.mul(0.5).add(0.4), 0, sd.mul(3).add(0.8).sub(Pp.w)), saturate(Pp.w.div(0.3).add(1))).toVar(), wp = Pp.xyz.sub(vec3(0, select(Pp.w.greaterThan(0), mel.oneMinus().mul(sz0).mul(0.7), 0), 0)).toVar(), c0 = T.cameraProjectionMatrix.mul(T.cameraViewMatrix.mul(vec4(wp, 1))).toVar(), c1 = T.cameraProjectionMatrix.mul(T.cameraViewMatrix.mul(vec4(wp.sub(Vv.xyz.mul(0.022)), 1))).toVar();
     const hs = T.screenSize.mul(0.5), dv = c0.xy.div(c0.w).sub(c1.xy.div(tmax(c1.w, 0.05))).mul(hs).toVar(), L = tmin(tlen(dv), uPx.mul(0.022)).toVar(), dr = select(tlen(dv).lessThan(0.02), vec2(1, 0), dv.div(tmax(tlen(dv), 0.02))).toVar();
-    const raw = sz0.mul(uPx).div(tmax(c0.w, 0.05)).toVar(), s1 = tmin(tmax(raw, PXR * 1.5), uPx.mul(0.015)).toVar(), bl = dofB(c0.w).toVar(), coc = bl.mul(uPx).mul(uDofK).mul(sd.mul(0.6).add(0.7)).toVar(), sz = s1.add(coc).mul(select(fract(sd.mul(97.3)).lessThan(tpow(bl, 0.6).mul(0.93)), 0, 1)).toVar(), q = vec2(ptQ.x.mul(sz.add(L).mul(0.5)), ptQ.y.mul(sz).mul(0.5)).toVar();
+    const raw = sz0.mul(uPx).div(tmax(c0.w, 0.05)).toVar(), s1 = tmin(tmax(raw, PXR * 1.5), uPx.mul(0.015)).toVar(), bl = dofB(c0.w).toVar(), coc = bl.mul(uPx).mul(uDofK).mul(sd.mul(0.6).add(0.7)).toVar(), sz = s1.add(coc).mul(mel.mul(0.5).add(0.5)).mul(select(mel.lessThan(0.01), 0, 1)).mul(select(fract(sd.mul(97.3)).lessThan(tpow(bl, 0.6).mul(0.93)), 0, 1)).toVar(), q = vec2(ptQ.x.mul(sz.add(L).mul(0.5)), ptQ.y.mul(sz).mul(0.5)).toVar();
     vQ.assign(vec4(q, L.mul(0.5), sz.mul(0.5))); vBl.assign(bl);
-    const dist = c0.w, lr = wp.sub(u.lp).toVar(), ld = tlen(lr).toVar(), cone = ss(0.78, 0.93, dot(lr.div(tmax(ld, 0.01)), u.ld)).mul(u.lk).div(ld.mul(ld).mul(0.22).add(0.35)).mul(ss(9, 4, ld));      // 이마 램프 불빛에 든 눈송이가 빛난다
-    vC.assign(vec4(mix(mix(u.col.add(uAL.mul(0.6)), u.hz, ss(mix(16, 7, u.lk), mix(52, 34, u.lk), dist).mul(mix(0.8, 0.9, u.lk)).mul(u.e).mul(bl.mul(0.7).oneMinus())), vec3(0.74, 0.95, 0.92), uDofA.mul(bl.mul(0.45).add(0.45))).add(vec3(1, 0.8, 0.55).mul(cone).mul(1.1)), u.op.mul(tmin(raw.div(PXR * 1.5), 1).mul(0.5).add(0.5)).mul(tpow(s1.div(s1.add(L)), 0.55)).mul(tpow(s1.div(s1.add(coc)), uDofA.mul(0.35).add(0.55))).mul(ss(0.5, 2.6, dist)).mul(select(Pp.w.greaterThan(0), saturate(Pp.w.mul(2)).mul(0.6), 1))));
+    const dist = c0.w, lr = wp.sub(u.lp).toVar(), ld = tlen(lr).toVar(), cone = ss(0.5, 0.9, dot(lr.div(tmax(ld, 0.01)), u.ld)).mul(u.lk).div(ld.mul(ld).mul(0.22).add(0.35)).mul(ss(9, 4, ld));      // 이마 램프 불빛에 든 눈송이가 빛난다
+    vC.assign(vec4(mix(mix(u.col.add(uAL.mul(0.6)), u.hz, ss(mix(16, 7, u.lk), mix(52, 34, u.lk), dist).mul(mix(0.8, 0.9, u.lk)).mul(u.e).mul(bl.mul(0.7).oneMinus())), vec3(0.74, 0.95, 0.92), uDofA.mul(bl.mul(0.45).add(0.45))).add(vec3(1, 0.8, 0.55).mul(cone).mul(1.1)), u.op.mul(tmin(raw.div(PXR * 1.5), 1).mul(0.5).add(0.5)).mul(tpow(s1.div(s1.add(L)), 0.55)).mul(tpow(s1.div(s1.add(coc)), uDofA.mul(0.35).add(0.55))).mul(ss(0.5, 2.6, dist)).mul(mel)));
     return vec4(c0.xy.add(dr.mul(q.x).add(vec2(dr.y.negate(), dr.x).mul(q.y)).div(hs).mul(c0.w)), c0.zw);
   });
   const PXR = renderer.getPixelRatio(), vQ = T.varyingProperty('vec4', 'vSnQ'), vC = T.varyingProperty('vec4', 'vSnC'), vBl = T.varyingProperty('float', 'vSnB');
@@ -1001,7 +1003,7 @@ if (GPU) {
   const vA = T.varyingProperty('float', 'vSnA');
   const shM = new THREE.Mesh(quad(NSH), cMat(Fn(() => { const a = ss(1, 0.1, tlen(ptQv)).mul(vA).toVar(); T.Discard(a.lessThan(0.01)); return vec4(toS(u.sh), a); })(), { side: THREE.DoubleSide, vert: Fn(() => {      // 땅에 가까워질수록 또렷해지는 눈송이 그림자
     const g0 = gAt(gH, gWt(Pp.xz)).x, h = tmax(Pp.y.sub(g0), 0).toVar(), xz = Pp.xz.sub(u.sun.xz.div(tmax(u.sun.y, 0.25)).mul(h)).toVar(), c = T.cameraProjectionMatrix.mul(T.cameraViewMatrix.mul(vec4(xz.x, gAt(gH, gWt(xz)).x.add(0.025), xz.y, 1))).toVar();
-    const k = saturate(h.div(3).oneMinus()); vA.assign(k.mul(k).mul(0.5).mul(u.op).mul(select(Pp.w.greaterThan(0), 0, 1))); return vec4(c.xy.add(ptQ.mul(tmax(sz0.mul(h.mul(0.35).add(1.3)).mul(uPx).div(c.w), PXR * 1.6)).div(T.screenSize).mul(c.w)), c.zw);
+    const k = saturate(h.div(3).oneMinus()); vA.assign(k.mul(k).mul(0.3).mul(u.lk.mul(0.75).oneMinus()).mul(ss(0, 0.25, h)).mul(u.op).mul(select(Pp.w.greaterThan(0), 0, 1))); return vec4(c.xy.add(ptQ.mul(tmax(sz0.mul(h.mul(0.35).add(1.3)).mul(uPx).div(c.w), PXR * 1.6)).div(T.screenSize).mul(c.w)), c.zw);
   })() }));
   for (const [m, o] of [[shM, 3], [flM, 6]]) { m.frustumCulled = false; m.renderOrder = o; scene.add(m); }
   fl.p.visible = flSh.p.visible = false;
@@ -1080,7 +1082,8 @@ function applyLook(k) {
   mtU.forEach((u, i) => { const t = i / (mtU.length - 1); u.uCol.value.copy(cur.shade).lerp(cur.sky, 0.3 - 0.15 * t).lerp(cTmp.set('#6f7fb8'), 0.3).multiplyScalar(0.9); u.uSnow.value.copy(cur.lit).lerp(cW, 0.35 * (1 - cur.lamp)).lerp(cur.haze, 0.25 - 0.15 * t); });      // 그늘 면은 푸른 보랏빛, 빛 받는 면은 크림빛 흰색
   mtU.forEach(u => { u.uDawn.value = cur.dawn; u.uSunXZ.value.set(sunDir.x, sunDir.z).normalize(); u.uSunD.value.copy(sunDir); u.uHaze.value.copy(cur.haze); });
   uRayC.value.setRGB(0.52, 0.36, 0.22).multiplyScalar(cur.ray); uHead.value = cur.head;
-  if (lamp && LIT) { lamp.intensity = cur.head * 24; lampW.intensity = cur.head * 3; if (lamp.castShadow) lamp.shadow.autoUpdate = cur.head > 0.01; } else if (lamp) lamp.intensity = cur.head * 7;      // 이마 램프: 새벽·저녁·심야에 켠다 (심야와 같은 밝기)
+  uGrd.value = 1 - 0.45 * cur.head;
+  if (lamp && LIT) { lamp.intensity = cur.head * 11; lampW.intensity = cur.head * 2.6; if (lamp.castShadow) lamp.shadow.autoUpdate = cur.head > 0.01; } else if (lamp) lamp.intensity = cur.head * 7;      // 이마 램프: 새벽·저녁·심야에 켠다 (심야와 같은 밝기)
   fpU.uL.value.set(sunDir.x, sunDir.z).normalize(); fpU.uK.value = clamp(Math.cos(el) * 1.3, 0.35, 1);
   fpU.uShade.value.copy(cur.shade).multiplyScalar(0.84); fpU.uLit.value.copy(cur.lit).lerp(cW, 0.55);
   shU.uCol.value.copy(shd).multiplyScalar(0.86); wU.uDeep.value.set('#3f7896').lerp(cur.shade, 0.22).multiplyScalar(0.78 - 0.3 * cur.lamp); wU.uLight.value.copy(cur.lit); wU.uIce.value.copy(cur.lit).lerp(cur.shade, 0.3); flU.uCol.value.copy(cur.lit).lerp(cW, 0.7); flU.uHz.value.copy(cur.haze); pfU.uCol.value.copy(cur.lit).lerp(cW, 0.5);
@@ -3121,8 +3124,8 @@ renderer.init().catch(e => { msg.textContent = '이 브라우저에서는 3D 화
   mixer = new THREE.AnimationMixer(model); const clip = wk.animations[0]; clipDur = clip.duration; mixer.clipAction(clip).play();
   lamp = new THREE.SpotLight('#ffd9a8', 0, 8, 0.6, 0.95, 1.0); lamp.position.set(0, 1.55, -0.1); lamp.target.position.set(0, 0, -2.6); walker.add(lamp, lamp.target);
   if (LIT) {      // 등불: 가운데는 밝고 멀리 뻗는 빛, 둘레는 넓고 옅은 빛. PC에서는 나무와 바위에 그림자도 생긴다
-    lamp.distance = 17; lamp.decay = 1.6; lamp.angle = 0.56; lamp.penumbra = 1; lamp.target.position.set(0, 0, -3.3);
-    lampW = new THREE.SpotLight('#ffcf98', 0, 9, 1.15, 1, 1.3); lampW.position.copy(lamp.position); lampW.target = lamp.target; walker.add(lampW);
+    lamp.distance = 17; lamp.decay = 1.3; lamp.angle = 0.75; lamp.penumbra = 1; lamp.target.position.set(0, 0, -5);
+    lampW = new THREE.SpotLight('#ffcf98', 0, 11, 1.55, 1, 1.05); lampW.position.copy(lamp.position); lampW.target.position.set(0, 0, -4); walker.add(lampW, lampW.target);      // 두 빛의 각도가 비슷하면 바닥에 둥근 테두리가 두 줄 생긴다
     if (AO) { lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.camera.near = 0.45; lamp.shadow.bias = -0.002; lamp.shadow.normalBias = 0.02; lamp.shadow.radius = 3; }
   }
   resize(); setTarget('morning', true); applyLook(1);
@@ -3229,6 +3232,7 @@ renderer.init().catch(e => { msg.textContent = '이 브라우저에서는 3D 화
     snow(v) { snowOn = v; snowCur = v; world(0, true); },
     aurmode(v) { setAur(!!v); aK = v ? 1 : 0; spd = v ? 0.5 : 1; setTarget(tName, true); applyLook(1); aur.v = v ? 1 : 0; vB = view === 'bird' ? 0 : 1; pose(); world(0, true); world(0, true); draw(); return [tName, view, +camera.fov.toFixed(1)]; },
     aurora(v) { aur.on = !!v; aur.t = 999; aur.v = v; skyU.uAur.value = v; },
+    lamps() { return [lamp, lampW]; },
     debug() { return kinds.tree.map(p => p.map(im => [im.material.color.getHexString(), im.count, im.geometry.attributes.position.count, im.geometry.index ? im.geometry.index.count : 0])); },
     async audio() {
       const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new C(1, 44100, 44100), out = [];
