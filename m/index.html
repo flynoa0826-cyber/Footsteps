@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>if(!(matchMedia('(pointer:coarse) and (hover:none)').matches||/Mobi|Android|iPad/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))location.replace('/'+location.search+location.hash);</script>
+<script>if(!(/[?&]lite\b/.test(location.search)||matchMedia('(pointer:coarse) and (hover:none)').matches||/Mobi|Android|iPad/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))location.replace('/'+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Healing Sound V 0.20 — 눈길 걷기 장면</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -376,7 +376,7 @@ body.gbday .gbcard .gbd{color:rgba(255,255,255,.82)}
     <h2 id="crtitle">Credits</h2>
     <dl class="crl">
       <div><dt>올빼미 3D 모델</dt><dd><a href="https://poly.pizza/m/LxDvGVarJ2" target="_blank" rel="noopener"><b>Flying Owl</b></a> · Google Data Arts Team</dd><dd class="s"><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · 흰색으로 바꾸어 사용</dd></div>
-      <div><dt>오로라 음악</dt><dd><b>Space</b> · leberch</dd></div>
+      <div><dt>오로라 음악</dt><dd><b>입김과 은하수</b> · Flynoa</dd><dd class="s">외부 음원 없이 직접 만든 곡</dd></div>
       <div><dt>발소리</dt><dd><b>Walking in snow #1</b> · musicbrain</dd><dd class="s">CC0</dd></div>
     </dl>
   </div>
@@ -988,14 +988,14 @@ function shoot(n = 1, burst = 0) {      // burst: 이 시간(초) 동안 앞쪽�
     sh.dir.set(Math.sin(yaw) * Math.cos(el), Math.sin(el), -Math.cos(yaw) * Math.cos(el));
     const side = Math.abs(ox) < hh * 0.25 ? (Math.random() < 0.5 ? -1 : 1) : -Math.sign(ox), tilt = rad(18 + Math.random() * 30);
     shA.set(Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(side * Math.cos(tilt)); shA.y = -Math.sin(tilt); sh.mv.copy(shA).normalize();      // 비스듬히 아래로 떨어진다
-    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; const kind = Math.random(); if (kind < 0.4) { sh.life = 0.32 + Math.random() * 0.2; sh.sp = 1.9 + Math.random() * 0.7; } else if (kind < 0.8) { sh.life = 0.7 + Math.random() * 0.3; sh.sp = 1.0 + Math.random() * 0.3; } else { sh.life = 1.5 + Math.random() * 0.5; sh.sp = 0.45 + Math.random() * 0.2; } sh.t = burst ? -burst * Math.pow(Math.random(), 1.8) : n > 1 ? -Math.random() * 1.5 : 0; sh.tv = Math.min(1, hh / rad(30)); sh.persist = Math.random() < 0.2 + sz * 0.15 ? 1 + Math.random() * 1.2 : 0; sh.pT = -1; sh.m.material.uniforms.uP.value = 0; sh.m.visible = true;      // 빠른 것 40%·보통 40%·느린 것 20%. 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기도 하나하나 다르게. 여러 개면 1.5초 안에 함께 쏟아진다
+    const sz = Math.random(); sh.len = 10 + sz * 48; sh.w = 0.2 + sz * 1.4; const kind = Math.random(); if (kind < 0.4) { sh.life = 0.32 + Math.random() * 0.2; sh.sp = 1.9 + Math.random() * 0.7; } else if (kind < 0.8) { sh.life = 0.7 + Math.random() * 0.3; sh.sp = 1.0 + Math.random() * 0.3; } else { sh.life = 1.5 + Math.random() * 0.5; sh.sp = 0.45 + Math.random() * 0.2; } sh.t = burst ? -burst * Math.pow(Math.random(), 1.8) : n > 1 ? -Math.random() * 1.5 : 0; sh.tv = Math.min(1, hh / rad(30)); sh.persist = Math.random() < 0.2 + sz * 0.15 ? 1 + Math.random() * 1.2 : 0; sh.pT = -1; sh.snd = 0; sh.many = n > 1; sh.m.material.uniforms.uP.value = 0; sh.m.visible = true;      // 빠른 것 40%·보통 40%·느린 것 20%. 작은 것부터 굵고 긴 것까지 크기를 고르게 섞고, 떨어지는 빠르기도 하나하나 다르게. 여러 개면 1.5초 안에 함께 쏟아진다
   }
 }
 function shootTick(dt) {
   if (cur.star > 0.6 && !document.hidden) { shNext -= dt; if (shNext <= 0) { shoot(1); shNext = 12 + Math.random() * 36; } }      // 평균 30초에 한 번 = 1분에 두 개
-  camera.getWorldPosition(shCam); camera.getWorldDirection(shF);
+  camera.getWorldPosition(shCam); camera.getWorldDirection(shF); metEar();
   for (const sh of SH) {
-    if (!sh.m.visible) continue; sh.t += dt; if (sh.t < 0) { sh.m.material.uniforms.uA.value = 0; continue; }
+    if (!sh.m.visible) continue; sh.t += dt; if (sh.t < 0) { sh.m.material.uniforms.uA.value = 0; continue; } if (!sh.snd) { sh.snd = 1; metStart(sh); }
     let k = sh.t / sh.life, pf = 0;
     if (k >= 1) {      // 머리가 사라진 뒤: 잔상이 있는 것만 지나온 궤적을 넓고 흐린 빛줄기로 남겼다가 천천히 지운다
       if (!sh.persist) { sh.m.visible = false; continue; }
@@ -1655,7 +1655,7 @@ function makeMusic() {
     musBuf = out; musMaking = false; musSync();
   }).catch(() => { musMaking = false; });
 }
-const BGM_URL = '/aurora_space.mp3', BGM_GAIN = 0.29; let bgmEl = null, bgmStopT = 0;      // 오로라 뷰 BGM (Space — leberch, 2:40). 원본 -14.4 LUFS라 이전 곡(-11.1 LUFS, 0.2)과 같은 크기로 들리게 0.29
+const BGM_URL = '/milkyway_breath.mp3', BGM_GAIN = 0.45; let bgmEl = null, bgmStopT = 0;      // 오로라 뷰 BGM (입김과 은하수, 6:00). 원본 -18.2 LUFS라 이전 곡(-14.4 LUFS, 0.29)과 같은 크기로 들리게 0.45
 // 조금씩 받기: 256KB(약 8초)씩 구간을 받아 이어 붙이고, 앞으로 20초 분량이 남아 있으면 더 받지 않는다. 끝까지 받으면 처음부터 다시 받아 이어 붙여 반복한다.
 // MediaSource를 쓸 수 없는 브라우저는 재생하면서 받는 일반 재생으로 대신한다.
 const BGM_CHUNK = 262144, BGM_AHEAD = 20, BGM_KEEP = 30; const bgm = { ms: null, sb: null, pos: 0, size: 0, busy: false, on: false };
@@ -1707,9 +1707,81 @@ function startAudio() {
     const wf = AC.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 900; wf.Q.value = 0.4;
     const wg = AC.createGain(); wg.gain.value = 0.13;
     const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(wg.gain);
-    ws.connect(wh); wh.connect(wf); wf.connect(wg); wg.connect(master); ws.start(); lfo.start();
+    ws.connect(wh); wh.connect(wf); wf.connect(wg); wg.connect(master); ws.start(); lfo.start(); metInit();
     return true;
   } catch (e) { AC = null; return false; }
+}
+/* ---------- 별똥별 소리: 쉿 네 가지만 (가까이·멀리 × 빠름·보통). 사용자가 들어 보고 고름 (2026-12-30, "우리는 사운드가 편안함을 줘야 해서") ----------
+   별마다 넷 가운데 가장 가까운 것을 골라, 그 별이 보이는 쪽에서 낸다. 녹음 없이 전부 계산한다
+   거리  하늘 높이 떠 있거나 크게 보이면 가까이, 산 쪽으로 낮고 작으면 멀리
+   속도  빛나는 시간이 0.6초보다 짧으면 빠름, 길면 보통
+   한꺼번에 쏟아질 때는 겹치는 수만큼 하나하나를 줄여, 아무리 많아도 크게 들리지 않는다
+   지글지글과 펑까지 있던 것은 별도 콘텐츠로 C:/Users/GD/star_sounds 에 남겨 둠 */
+const MT_C = 325, MET4 = [[0.42, 2.2, 483], [0.42, 2.2, 214], [0.85, 1.15, 436], [0.85, 1.15, 204]];      // MT_C: 영하의 공기에서 소리의 빠르기(m/s). MET4: 멀리 빠름, 가까이 빠름, 멀리 보통, 가까이 보통 = [길이(초), 빠르기, 거리(km)]
+function metCase(sh) {      // 이 별에 알맞은 쉿의 번호(MET4)를 고른다. 별똥별은 땅에서 약 100km 높이에서 빛나므로 하늘에 높이 떠 있을수록 가깝다. 같은 높이라면 크게 보이는 별이 가깝다
+  const go = 0.0594 * (sh.sp || 1) * (sh.tv || 1), x = sh.dir.x + sh.mv.x * go, y = sh.dir.y + sh.mv.y * go, z = sh.dir.z + sh.mv.z * go, q = 6371 * Math.max(y / Math.hypot(x, y, z), 0.03), km = Math.sqrt(q * q + 2 * 6371 * 100 + 10000) - q, sz = clamp((sh.w - 0.2) / 1.4, 0, 1);
+  return (sh.life < 0.6 ? 0 : 2) + (km * (1.7 - 1.4 * sz) < MET_NEAR ? 1 : 0);
+}
+const MET_NEAR = 340, MET_G = 2;      // MET_G: 별똥별 소리 전체의 크기 (사용자, 2026-12-30: "지금의 2배")
+function metTex(sr) {      // 소리의 재료. 6초짜리를 이음매 없이 되풀이해 쓴다. 실제 김 새는 소리의 높이와 고른 정도를 재서 맞췄다
+  const N = Math.round(sr * 6), TAU = Math.PI * 2, rn = Math.random, noise = (n = N) => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = rn() * 2 - 1; return a; };
+  const bq = (x, type, f, q, once) => {      // 2차 필터. 되풀이해 쓰는 것은 두 바퀴 돌려 처음과 끝이 이어지게 한다
+    const n = x.length, w = TAU * f / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al; let b0, b1, b2; if (type === 'lp') { b1 = 1 - c; b0 = b2 = b1 / 2; } else if (type === 'hp') { b1 = -(1 + c); b0 = b2 = -b1 / 2; } else { b0 = al; b1 = 0; b2 = -al; }
+    const B0 = b0 / a0, B1 = b1 / a0, B2 = b2 / a0, A1 = -2 * c / a0, A2 = (1 - al) / a0, y = new Float32Array(n); let s1 = 0, s2 = 0; for (let k = once ? n : n - 9600; k < n * 2; k++) { const i = k % n, v = x[i], o = B0 * v + s1; s1 = B1 * v - A1 * o + s2; s2 = B2 * v - A2 * o; if (k >= n) y[i] = o; } return y;
+  };
+  const wob = (lo, hi, dep, p) => {      // 세기가 불규칙하게 일렁이는 정도 (초당 lo~hi번)
+    const M = 6000, t = new Float32Array(M + 1); for (let k = 0; k < 46; k++) { const m = Math.round((lo * Math.pow(hi / lo, rn())) * 6), ph = rn() * TAU, a = Math.pow(m / 6, p); for (let i = 0; i <= M; i++) t[i] += a * Math.sin(TAU * m * i / M + ph); }
+    let s = 0; for (let i = 0; i < M; i++) s += t[i] * t[i]; s = Math.sqrt(s / M); for (let i = 0; i <= M; i++) t[i] = Math.exp(t[i] / s * dep); return i => { const f = i / N * M, j = f | 0; return t[j] + (t[j + 1] - t[j]) * (f - j); };
+  };
+  const norm = (x, r) => { let s = 0; for (const v of x) s += v * v; s = r / Math.sqrt(s / x.length); for (let i = 0; i < x.length; i++) x[i] *= s; return x; }, mix2 = L => { const o = new Float32Array(N); for (const [x, g] of L) for (let i = 0; i < N; i++) o[i] += x[i] * g; return o; }, sway = (x, ...W) => { for (let i = 0; i < N; i++) { let g = 1; for (const w of W) g *= w(i); x[i] *= g; } return x; };
+  // 쉿: 김이 새듯 고르고 높은 소리. air는 그 밑에 까는 공기 가르는 소리
+  const hiss = norm(sway(mix2([[norm(bq(bq(noise(), 'hp', 2300, 0.6), 'lp', 10500, 0.6), 1), 0.6], [norm(bq(noise(), 'bp', 4900, 0.9), 1), 0.7]]), wob(18, 70, 0.07, -0.2), wob(2, 9, 0.07, -0.3)), 0.1);
+  const base = norm(bq(bq(bq(noise(), 'hp', 260, 0.6), 'lp', 5200, 0.5), 'lp', 9500, 0.6), 1), air = norm(sway(mix2([[base, 0.62], [norm(bq(noise(), 'bp', 1180, 3.2), 1), 0.5], [norm(bq(noise(), 'bp', 2650, 3.6), 1), 0.46], [norm(bq(noise(), 'bp', 560, 2.4), 1), 0.3]]), wob(9, 34, 0.24, -0.2), wob(1.5, 7, 0.16, -0.3)), 0.1);
+  return { air, hiss };
+}
+function metIR(sr) {      // 숲과 먼 산의 울림: 나무에 부딪혀 흩어진 소리, 눈에 높은 소리가 먹혀 빨리 어두워지는 여운, 조금 늦게 돌아오는 산울림
+  const n = Math.round(sr * 2.6), L = [new Float32Array(n), new Float32Array(n)], T = Array.from({ length: 34 }, () => ({ t: 0.011 + 0.15 * Math.pow(Math.random(), 1.3), g: Math.random() < 0.5 ? -1 : 1, p: Math.random() * 2 - 1, k: 0.12 + 0.4 * Math.random() }));
+  L.forEach((d, c) => {
+    const s = c ? 1 : -1; for (const r of T) { const i0 = Math.round((r.t - s * r.p * 0.00033) * sr), g = r.g * 0.5 * Math.pow(10, s * r.p * 0.22) * Math.exp(-r.t / 0.075); let y = 0; for (let j = 0; j < 260 && i0 + j < n; j++) { y += r.k * ((j === 0 ? 1 : 0) - y); d[i0 + j] += g * y; } }
+    let a = 0, b = 0, e = 0; for (let i = 0; i < n; i++) { const t = i / sr, w = Math.random() * 2 - 1; a += 0.55 * (w - a); b += 0.16 * (w - b); e += 0.035 * (w - e); const up = 1 - Math.exp(-t / 0.045); d[i] += up * 0.05 * ((a - b) * Math.exp(-t / 0.13) + (b - e) * 1.5 * Math.exp(-t / 0.25) + e * 2.6 * Math.exp(-t / 0.4)); }
+    for (const [t0, w, g] of [[0.66 + 0.03 * s, 0.15, 0.0115], [1.24 - 0.04 * s, 0.26, 0.0085]]) { let y = 0; for (let i = Math.round((t0 - w * 2) * sr); i < Math.min(n, (t0 + w * 4) * sr); i++) { const x = (i / sr - t0) / w; y += 0.07 * (Math.random() * 2 - 1 - y); d[i] += g * y * 3 * (x < 0 ? Math.exp(-x * x * 2) : Math.exp(-x * 1.1)); } }
+    for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / (sr * 0.25));
+  });
+  let e = 0; for (const d of L) for (const v of d) e += v * v; e = 1 / Math.sqrt(e / 2); L.forEach(d => { for (let i = 0; i < n; i++) d[i] *= e; }); return L;
+}
+function metRig(ctx, out, tex, ir) {      // 재료를 소리 장치에 올린다. ctx는 화면의 소리 장치이거나, 시험할 때는 파일로 뽑는 장치
+  const buf = a => { const b = ctx.createBuffer(a.length, a[0].length, ctx.sampleRate); a.forEach((d, i) => b.copyToChannel(d, i)); return b; }, rig = { ctx, bus: ctx.createGain(), send: ctx.createGain(), n: 0 }; for (const k of ['air', 'hiss']) rig[k] = buf([tex[k]]);
+  const cv = ctx.createConvolver(); cv.normalize = false; cv.buffer = buf(ir); rig.bus.gain.value = MET_G; rig.send.connect(cv); cv.connect(rig.bus); const lim = ctx.createWaveShaper(), c = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i - 1024) / 1024 * 1.6, a = Math.abs(x); c[i] = Math.sign(x) * (a < 0.66 ? a : 0.66 + 0.24 * Math.tanh((a - 0.66) / 0.24)); } lim.curve = c; const pre = ctx.createGain(); pre.gain.value = 1 / 1.6; rig.bus.connect(pre); pre.connect(lim); lim.connect(out); return rig;
+}
+function metPan(X, p) { const n = X.createPanner(); n.panningModel = p.hr === 0 ? 'equalpower' : 'HRTF'; n.distanceModel = 'linear'; n.rolloffFactor = 0; return n; }
+function metVoice(R, p) {      // 별 하나의 쉿. 별이 보이는 쪽에서 와서 곁을 스치고 멀어진다. 다가올 때 높고 지나가면 낮아진다
+  // p: t 시작 때, S 별이 보이는 쪽, L 길이, sp 빠르기, far 먼 정도, near 스치는 거리, r·u·f 보는 사람의 오른쪽·위·앞, side 가는 쪽, g 세기, h 쉿과 a 공기의 비율, wet 울림
+  const X = R.ctx, t = p.t, rn = Math.random, light = s => Math.sin(Math.PI * Math.pow(clamp(s / p.L, 0, 1), 0.7)), nodes = [], mk = n => (nodes.push(n), n), T = p.L * 1.22 + 0.2, K = Math.max(20, Math.round(T * 34)), pn = mk(metPan(X, p));
+  const src = (B, c) => { const s = mk(X.createBufferSource()); s.buffer = B; s.loop = true; s.playbackRate.value = c[0]; s.playbackRate.setValueCurveAtTime(c, t, T); s.start(t, rn() * 5.9); s.stop(t + T + 0.02); return s; }, gn = (c, m) => { const g = mk(X.createGain()); g.gain.value = 0; g.gain.setValueCurveAtTime(c.map(x => x * m), t, T); return g; }, lp = (c, q) => { const f = mk(X.createBiquadFilter()); f.type = 'lowpass'; f.Q.value = q; f.frequency.value = c[0]; f.frequency.setValueCurveAtTime(c, t, T); return f; };
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], v = clamp(50 * p.sp, 34, 128), t0 = 0.34 * p.L + 0.035, far = v * t0, d = Math.min(p.near, far * 0.72), cx = 0.5 + 0.45 * rn(), cy = 0.3 + 0.5 * rn(), cz = 0.25 - 0.5 * rn(), cl = d / Math.hypot(cx, cy, cz), C = [0, 1, 2].map(i => (p.r[i] * p.side * cx + p.u[i] * cy + p.f[i] * cz) * cl), b = dot3(C, p.S), D0 = b + Math.sqrt(Math.max(0, b * b - d * d + far * far)), P0 = p.S.map(x => x * D0), V = C.map((x, i) => (x - P0[i]) / t0), P1 = P0.map((x, i) => x + V[i] * T);
+  const sv = Math.hypot(...V), tc = -dot3(P0, V) / (sv * sv), rm = Math.hypot(...P0.map((x, i) => x + V[i] * tc)), tau = 0.3 * p.L + 0.05, G = new Float32Array(K), C2 = new Float32Array(K), D1 = new Float32Array(K), D2 = new Float32Array(K), r0 = 1.2 * (0.92 + 0.18 * rn());
+  for (let k = 0; k < K; k++) { const s = k / (K - 1) * T, x = P0.map((q, i) => q + V[i] * s), r = Math.hypot(...x), q = rm / r, dp = MT_C / (MT_C + dot3(x, V) / r), a = (s < t0 ? Math.pow(light(s), 0.9) : Math.exp(-(s - t0) / tau)) * (s > T - 0.12 ? Math.max(0, (T - s) / 0.12) : 1); G[k] = a * Math.pow(q, 0.75); D1[k] = r0 * dp; D2[k] = 1.056 * Math.pow(dp, 0.6); C2[k] = clamp((15500 - 7500 * p.far) * Math.pow(q, 0.6 + 0.3 * p.slow) * (0.55 + 0.45 * a), 700, 15500); }
+  const f = lp(C2, 2.4), main = src(R.hiss, D2); main.connect(gn(G, p.g * p.h)).connect(f); src(R.air, D1).connect(gn(G, p.g * p.a)).connect(f); f.connect(pn);
+  if (pn.positionX) ['positionX', 'positionY', 'positionZ'].forEach((n, i) => { pn[n].setValueAtTime(P0[i], t); pn[n].linearRampToValueAtTime(P1[i], t + T); }); else pn.setPosition(...p.S);
+  const w = mk(X.createGain()); w.gain.value = p.wet; pn.connect(R.bus); pn.connect(w); w.connect(R.send); R.n++; main.onended = () => { R.n--; nodes.forEach(n => n.disconnect()); }; return { T, t0: tc, rm };
+}
+let metR = null, metT = 0;
+function metInit() {      // 소리를 켜면 한 번만 준비한다. 재료 계산은 따로 도는 일꾼에게 맡겨 화면이 멈칫하지 않게 한다. 입체 소리 자료(HRTF)는 처음 쓸 때 불러오므로 미리 한 번 만들어 둔다
+  if (metR || metT || !AC) return; metT = 1; const sr = AC.sampleRate, go = (tex, ir) => { if (metR) return; metR = metRig(AC, master, tex, ir); const p = AC.createPanner(); p.panningModel = 'HRTF'; p.connect(metR.bus); }, self2 = () => setTimeout(() => go(metTex(sr), metIR(sr)), 400);
+  try { const u = URL.createObjectURL(new Blob([metTex + '\n' + metIR + '\nonmessage = e => { const t = metTex(e.data), i = metIR(e.data); postMessage([t, i], [...Object.values(t).flat(), ...i].map(x => x.buffer)); };'], { type: 'text/javascript' })), w = new Worker(u), end = () => { w.terminate(); URL.revokeObjectURL(u); }; w.onmessage = e => { end(); go(e.data[0], e.data[1]); }; w.onerror = () => { end(); self2(); }; w.postMessage(sr); } catch (e) { self2(); }
+}
+const metV = (e, i, s = 1) => [e[i] * s, e[i + 1] * s, e[i + 2] * s];
+function metEar() {      // 듣는 사람의 귀는 화면을 보는 자리. 화면을 돌리면 소리의 방향도 함께 돈다
+  if (!metR || !metR.n) return; const l = AC.listener, e = camera.matrixWorld.elements; if (l.forwardX) { l.forwardX.value = -e[8]; l.forwardY.value = -e[9]; l.forwardZ.value = -e[10]; l.upX.value = e[4]; l.upY.value = e[5]; l.upZ.value = e[6]; } else l.setOrientation(-e[8], -e[9], -e[10], e[4], e[5], e[6]);
+}
+function metPar(sh, e, n) {      // 고른 쉿의 값. n은 지금 함께 나고 있는 수
+  const c = metCase(sh), [L, sp, km] = MET4[c], slow = clamp((L - 0.45) / 1.1, 0, 1), far = clamp((km - 180) / 360, 0, 1), r = metV(e, 0), side = sh.mv.x * r[0] + sh.mv.y * r[1] + sh.mv.z * r[2] > 0 ? 1 : -1, H = Math.hypot(e[8], e[10]) || 1, near = clamp(9.52 * Math.sqrt(km / 400) * (0.8 + 0.4 * Math.random()), 3, 14), nk = Math.sqrt(near / 7), l = Math.hypot(sh.dir.x, sh.dir.y, sh.dir.z);
+  return { c, L, sp, slow, far, near, side, r, u: [0, 1, 0], f: [-e[8] / H, 0, -e[10] / H], S: [sh.dir.x / l, sh.dir.y / l, sh.dir.z / l], g: 0.58 * 400 / km / Math.sqrt(1 + MET_K * (sh.many ? Math.max(n, MET_N) : n)), h: (0.68 - 0.2 * slow) / nk, a: (0.19 + 0.3 * slow) / nk, wet: 0.2 + 0.3 * far, wait: Math.max(0, 0.371 * sh.life - 0.34 * L - 0.035) };      // wait: 천천히 타는 별은 가장 밝은 때에 맞춰 조금 늦게 낸다
+}
+const MET_K = 0.5, MET_N = 22;      // 겹칠 때 하나하나를 줄이는 정도. 명언을 눌러 쏟아질 때는 첫 별부터 이미 22개가 나고 있는 것처럼 작게 시작해, 갑자기 커지지 않고 서서히 차오른다 (편안함이 먼저)
+function metStart(sh) {      // 별똥별이 화면에 나타나는 순간 부른다
+  if (!metR || !sndOn || view !== 'rear' || shF.dot(sh.dir) < 0.3 || metR.n > 23) return; const p = metPar(sh, camera.matrixWorld.elements, metR.n); if (metR.n > 3) p.hr = 0;
+  p.t = AC.currentTime + 0.012 + p.wait; const o = metVoice(metR, p); sndLog.met = (sndLog.met || 0) + 1; (sndLog.m4 = sndLog.m4 || [0, 0, 0, 0])[p.c]++; metEar(); return o;
 }
 const VOL = [0, 0.3, 0.65, 1.1], sndBtn = document.getElementById('sndBtn'), volPop = document.getElementById('volPop');   // 소리 크기 0~3단계
 let vol = 0;
@@ -2327,7 +2399,7 @@ fetch('/m/models.json?v=21').then(r => r.json()).then(m => Promise.all(['props',
   msg.remove(); gate.classList.add('on');
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
-  window.__walk = {
+  window.__walk = { met: { get r() { return metR; }, cas: metCase, SH }, log: () => sndLog, bgm: () => ({ b: bgm, el: bgmEl }),
     qFit() { const v = skyU.uMD.value.clone().multiplyScalar(50).add(camera.position).project(camera), mx = (v.x + 1) / 2 * innerWidth, my = (1 - v.y) / 2 * innerHeight, rp = Math.tan(0.036) / Math.tan(rad(camera.fov / 2)) * innerHeight / 2;
       let worst = 1e9, wi = -1, box = null; QUOTES.forEach((q, i) => { qText.textContent = qStr(i); qName.textContent = q[1]; qEl.hidden = false; qEl.className = 'quote show named'; const r = qEl.getBoundingClientRect(); const dx = Math.max(r.left - mx, 0, mx - r.right), dy = Math.max(r.top - my, 0, my - r.bottom), gap = Math.hypot(dx, dy) - rp; if (gap < worst) { worst = gap; wi = i; box = [r.left, r.top, r.right, r.bottom].map(Math.round); } });
       qText.textContent = qStr(wi); qName.textContent = QUOTES[wi][1]; renderer.render(scene, camera); return { moon: [Math.round(mx), Math.round(my), Math.round(rp)], gap: Math.round(worst), wi, box }; },

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>if(matchMedia('(pointer:coarse) and (hover:none)').matches||/Mobi|Android|iPad/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))location.replace('/m/'+location.search+location.hash);</script>
+<script>(()=>{const K='healing-pc',q=location.search,go=()=>location.replace('/m/?lite'+location.hash),pc=window.__pc={ok:0,gpu:'',slow(ms){try{localStorage.setItem(K,JSON.stringify({t:Date.now(),ms:Math.round(ms)}))}catch(e){}go()}};if(/[?&]lite\b/.test(q))return go();if(/[?&]full\b/.test(q)){pc.ok=1;try{localStorage.removeItem(K)}catch(e){}return}let m=null;try{m=JSON.parse(localStorage.getItem(K))}catch(e){}if(m&&Date.now()-m.t<6048e5)return go();let n='';try{const g=document.createElement('canvas').getContext('webgl',{powerPreference:'high-performance'}),e=g&&g.getExtension('WEBGL_debug_renderer_info');n=g?String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)):'';const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}pc.gpu=n;if(/SwiftShader|llvmpipe|Basic Render|Software/i.test(n)||(/Intel/i.test(n)&&!/Arc/i.test(n))||/Radeon(\(TM\))? (RX )?(Vega \d+ )?Graphics/i.test(n))go();else if(/RTX (20[678]|30[678]|40[5-9]|50[5-9])0|RX (6[6-9]|7[6-9]|90)\d0/i.test(n))pc.ok=1})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Healing Sound V 0.40 — 눈길 걷기 장면</title>
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -3706,6 +3707,11 @@ function frame(now) {
   dayTick(dt); applyLook(1 - Math.exp(-dt * 2.2)); slowTick(dt); advance(dt, false); world(dt, false); quoteTick(dt); critterTick(dt); furTick(); birdTick(dt); treeSnowTick(dt); shootTick(dt); fpsTick(now); idleTick(now);
   draw(); if (QU && qlV >= 0 && qlN % 9 === 4) { const t = performance.now(); QU.onSubmittedWorkDone().then(() => qlG.push(performance.now() - t)); } requestAnimationFrame(frame);
 }
+async function slowPC() {      // 저사양 PC 가리기: 새 화면을 실제로 몇 장 그려 보고, 1초에 40장(한 장 25ms)이 안 되면 휴대폰·태블릿과 같은 가벼운 화면으로 보낸다
+  const pc = window.__pc; if (!pc || pc.ok || document.hidden) return false; const L = [], gl = GPU ? null : renderer.backend.gl, px = new Uint8Array(4), t0 = performance.now();
+  for (let i = 0; i < 16; i++) { await new Promise(requestAnimationFrame); const a = performance.now(); world(0, true); draw(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); else await renderer.backend.device.queue.onSubmittedWorkDone(); if (i > 3) L.push(performance.now() - a); if (L.length > 3 && performance.now() - t0 > 1500) break; }
+  L.sort((x, y) => x - y); pc.ms = L[L.length >> 1]; if (document.hidden || pc.ms < 25) return false; pc.slow(pc.ms); return true;
+}
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 /* ---------- 나무 고르기: 고른 모양만 그때 불러온다 ---------- */
 async function loadParts(f) {      // 압축된 모델을 풀어 크기와 자리를 적용한 조각들로 돌려준다
@@ -3744,6 +3750,7 @@ renderer.init().catch(e => { msg.textContent = '이 브라우저에서는 3D 화
   camX = pos.x; camZ = pos.z + TB; world(0, true);
   // 나중에 나타나는 것(먼 산·오로라·별똥별·동물 등)의 셰이더까지 미리 준비해, 시점을 바꿀 때 화면이 멈추지 않게 한다
   { aurPlace(); if (aurV) aurV.warm(); const off = []; scene.traverse(o => { if (!o.visible && !o.isLight) { off.push(o); o.visible = true; } }); try { await renderer.compileAsync(scene, camera); } catch (e) { console.warn(e); } off.forEach(o => { o.visible = false; }); }
+  if (await slowPC()) return;
   msg.remove(); gate.classList.add('on');
   last = performance.now(); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
