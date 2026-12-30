@@ -926,7 +926,8 @@ const water = new THREE.Mesh(wGeo, cMat(Fn(() => {
   const uv0 = T.screenUV.flipX().add(vec2(wv.x.mul(0.016), wv.y.mul(0.042)).mul(V.y.mul(1.2).add(0.45))).toVar(), rf = vec3(0).toVar(); for (const [o, w] of [[-1.5, 0.16], [-0.5, 0.34], [0.5, 0.34], [1.5, 0.16]]) rf.addAssign(tLk.sample(uv0.add(vec2(0, 0.0030 * o))).rgb.mul(w));      // 물결 따라 비친 모습이 위아래로 더 길게 흔들린다
   const fr = tpow(saturate(V.y.add(wv.y.mul(0.5))).oneMinus(), 2.6).mul(0.80).add(0.14), k = saturate(fr).mul(uLkK).mul(near).mul(ss(0.80, 0.985, rr).mul(0.85).oneMinus()).toVar(), b0 = toS(c).toVar();      // 비스듬히 볼수록 하늘과 나무가 또렷이 비친다. 호수의 푸른빛은 그대로 배어 있다
   const bl = dot(b0, vec3(0.3, 0.6, 0.1)), rl = dot(rf, vec3(0.3, 0.6, 0.1)), tint = b0.div(tmax(bl, 0.02)), wet = rf.mul(mix(vec3(1), tint, 0.55)).toVar();
-  return vec4(mix(b0, b0.mul(0.36).add(wet.mul(0.80)), k), ss(0, 0.08, rr.oneMinus()));
+  const fz = saturate(ss(fogU.n, fogU.f, T.positionView.z.negate())), fk = ss(0.45, 1, fz).mul(ss(0.35, 0.18, V.y));      // 먼 호수는 땅과 나무처럼 안개에 잠긴다(안 그러면 지평선에 가는 청록 선으로 보임). 30m 안쪽과 위에서 내려다볼 때는 그대로
+  return vec4(mix(mix(b0, b0.mul(0.36).add(wet.mul(0.80)), k), toS(fogU.c), fk), ss(0, 0.08, rr.oneMinus()));
 })(), { side: THREE.DoubleSide }));
 water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
 function updateWater(cz) {
@@ -1523,6 +1524,7 @@ MT.forEach(([R, W, Hm, seed], li) => {
   const NA = LOW ? 720 : [1500, 1200, 960][li], NR = LOW ? 22 : [44, 34, 26][li], P = new Float32Array((NA + 1) * (NR + 1) * 3), I = [];
   for (let j = 0, o = 0; j <= NR; j++) for (let i = 0; i <= NA; i++, o += 3) { const a = i % NA / NA * PI * 2, k = j / NR * 2 - 1, r = R + k * W, x = Math.sin(a) * r, z = Math.cos(a) * r; P[o] = x; P[o + 1] = hAt(x, z, k); P[o + 2] = z; if (j < NR && i < NA) { const q = j * (NA + 1) + i; I.push(q, q + NA + 1, q + 1, q + 1, q + NA + 1, q + NA + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); { const N = g.attributes.normal; let s = 0; for (let i = 0; i < N.count; i += 97) s += N.getY(i); if (s < 0) for (let i = 0; i < N.array.length; i++) N.array[i] *= -1; for (let j = 0; j <= NR; j++) { const a = j * (NA + 1), b = a + NA; for (let c = 0; c < 3; c++) N.array[a * 3 + c] = N.array[b * 3 + c] = (N.array[a * 3 + c] + N.array[b * 3 + c]) / 2; } }
+  for (let i = 0; i <= NA; i++) P[i * 3 + 1] = -45;      // 안쪽 밑단을 땅속으로: 눈밭 끝과 산 사이로 하늘이 새지 않게
   const { uCol, uHaze, uSnow, uDawn, uSunXZ, uSunD } = mtU[li], NL = MT.length - 1;
   const m = new THREE.Mesh(g, cMat(Fn(() => {
     const q = T.positionGeometry, y = q.y, n1 = nd3(q.mul(0.34)).toVar(), n2 = nd3(q.mul(vec3(1.05, 0.5, 1.05))).toVar(), N0 = normalize(varying(T.normalLocal)).toVar(), n = normalize(N0.sub(n1.xyz.mul(0.16)).sub(n2.xyz.mul(0.11))).toVar();
