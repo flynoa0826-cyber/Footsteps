@@ -1237,7 +1237,7 @@ function applyLook(k) {
   mtU.forEach(u => { u.uDawn.value = cur.dawn; u.uSunXZ.value.set(sunDir.x, sunDir.z).normalize(); u.uSunD.value.copy(sunDir); u.uHaze.value.copy(cur.haze); });
   uRayC.value.copy(cur.rayc).multiplyScalar(cur.ray * (1 - aK)); { const r = cur.rayc, m = Math.max(r.r, r.g, r.b, 1e-4); uRayW.value.setRGB(Math.pow(r.r / m, 0.5), Math.pow(r.g / m, 0.4), Math.pow(r.b / m, 0.62)); } uMistC.value.copy(cur.mc); uHead.value = cur.head;
   uGrd.value = 1 - 0.45 * cur.head;
-  if (lamp && LIT) { lamp.intensity = cur.head * 11; lampW.intensity = cur.head * 2.6; if (lamp.castShadow) lamp.shadow.autoUpdate = cur.head > 0.01; } else if (lamp) lamp.intensity = cur.head * 7;      // 이마 램프: 새벽·저녁·심야에 켠다 (심야와 같은 밝기)
+  if (lamp && LIT) { lamp.intensity = cur.head * 3.35; lampW.intensity = cur.head * 1.84; if (lamp.castShadow) lamp.shadow.autoUpdate = cur.head > 0.01; } else if (lamp) lamp.intensity = cur.head * 7;      // 이마 램프: 새벽·저녁·심야에 켠다 (심야와 같은 밝기)
   fpU.uL.value.set(sunDir.x, sunDir.z).normalize(); fpU.uK.value = clamp(Math.cos(el) * 1.3, 0.35, 1);
   fpU.uShade.value.copy(cur.shade).multiplyScalar(0.84); fpU.uLit.value.copy(cur.lit).lerp(cW, 0.55);
   shU.uCol.value.copy(shd).multiplyScalar(0.86); wU.uDeep.value.set('#3f7896').lerp(cur.shade, 0.22).multiplyScalar(0.78 - 0.3 * cur.lamp); wU.uLight.value.copy(cur.lit); wU.uIce.value.copy(cur.lit).lerp(cur.shade, 0.3); flU.uCol.value.copy(cur.lit).lerp(cW, 0.7); flU.uHz.value.copy(cur.haze); pfU.uCol.value.copy(cur.lit).lerp(cW, 0.5);
@@ -1994,7 +1994,7 @@ function addPocket(model) {      // 가방: 원래 가방을 감싸는 천 몸�
     const off = 0.0095, rt = 0.044, Yt = 1.2 + off, y1 = Yt - rt, R = 40, C = 120, G = face(grid(R, C, (r, c) => { const a = Math.PI / 2 + c / C * Math.PI * 2, k = r / R; let q; if (k < 0.6) { const s = k / 0.6; q = pt(a, Yt, off, rt, Math.max(0.0001, s)); q[1] += 0.008 * (1 - s * s); } else { const h = (1 - (k - 0.6) / 0.4) * Math.PI / 2; q = pt(a, y1 + rt * Math.sin(h), off, rt * (1 - Math.cos(h)), 1); } return [...q, q[0], q[2]]; }), fromC);
     const m = new THREE.MeshLambertNodeMaterial({ color: '#ffffff' }), Q = T.positionGeometry; m.fog = false;
     const capH = q => { const e = float(Yt + 0.008).sub(q.y).div(rt), c = uAcc.mul(1.2).sub(e.mul(0.95)).sub(nd3(q.mul(24)).w.mul(0.34)).sub(nd3(q.mul(62)).w.mul(0.1)), k = saturate(c.div(0.5)); return sqrt(k.mul(k.negate().add(2)).max(0.00001)).mul(nd3(q.mul(15).add(9)).w.mul(0.011).add(0.013)).mul(uAcc.mul(0.7).add(0.3)).sub(0.004); };
-    m.positionNode = Fn(() => T.positionLocal.add(T.normalLocal.mul(capH(Q))))(); m.normalNode = Fn(() => bumpN(x => capH(x).add(nd3(x.mul(150)).w.mul(0.0008)), Q))(); m.colorNode = vec4(0.96, 0.95, 0.975, 1); m.outputNode = litOut(null); add(G, m);
+    m.positionNode = Fn(() => T.positionLocal.add(T.normalLocal.mul(capH(Q))))(); m.normalNode = Fn(() => bumpN(x => capH(x).add(nd3(x.mul(150)).w.mul(0.0008)), Q))(); m.colorNode = vec4(0.96, 0.95, 0.975, 1); m.outputNode = litOut(null, true, { f: nightRim }); add(G, m);
   }
   g.matrix.copy(sm.skeleton.boneInverses[i]).multiply(sm.bindMatrix); spineB.add(g);
 }
@@ -2056,7 +2056,7 @@ function manMat(map) {
     return nightRim(c);
   } }); return m;
 }
-const nightRim = c => { const n = T.normalWorld, v = normalize(T.cameraPosition.sub(WP)), fr = tpow(saturate(dot(n, v)).oneMinus(), 2.4), d = T.diffuseColor.rgb, k = uHead.mul(skyU.uMoon.mul(0.6).add(0.4)).mul(uAk.mul(0.75).oneMinus()); return c.add(d.mul(0.75).add(0.05).mul(vec3(1, 0.60, 0.29).mul(ss(0.8, -0.3, n.y)).mul(0.42).add(vec3(0.34, 0.50, 1).mul(ss(-0.4, 0.7, n.y)).mul(0.40))).mul(fr).add(d.mul(vec3(0.20, 0.25, 0.46)).mul(n.y.mul(0.4).add(0.6)).mul(0.34)).mul(k)); };
+const nightRim = c => { const n = T.normalWorld, v = normalize(T.cameraPosition.sub(WP)), fr = tpow(saturate(dot(n, v)).oneMinus(), 2.4), d = T.diffuseColor.rgb, sc = uSunC.div(tmax(dot(uSunC, vec3(0.3, 0.6, 0.1)), 0.02)).mul(0.64), k = uHead.mul(skyU.uMoon.mul(0.6).add(0.4)).mul(uAk.mul(0.75).oneMinus()); return c.add(d.mul(0.75).add(0.05).mul(vec3(1, 0.60, 0.29).mul(ss(0, 0.7, dot(n, normalize(uLp.sub(WP))))).mul(0.5).add(sc.mul(ss(0, 0.65, dot(n, uSunD))).mul(0.42))).mul(fr).add(d.mul(vec3(0.16, 0.22, 0.46)).mul(n.y.mul(0.4).add(0.6)).mul(0.2)).mul(k)); };
 function furMat(map) {      // 방울과 부츠 목의 털 한 올 한 올
   const m = new THREE.MeshLambertNodeMaterial({ map, side: THREE.DoubleSide }), t = attribute('aT', 'float'), sw = attribute('aSw', 'vec4'), vt = varying(t, 'vFurT'), vU = varying(sw.w, 'vFurU'); m.fog = false;
   m.positionNode = Fn(() => T.positionLocal.add(uPm.mul(sw.z).mul(t.mul(0.35).add(1))).add(uPk.mul(sw.y)))();
@@ -3787,8 +3787,8 @@ renderer.init().catch(e => { msg.textContent = '이 브라우저에서는 3D 화
   mixer = new THREE.AnimationMixer(model); const clip = wk.animations[0]; clipDur = clip.duration; mixer.clipAction(clip).play(); hipSkin(model); settleSnow(model); recWalk();
   lamp = new THREE.SpotLight('#ffd9a8', 0, 8, 0.6, 0.95, 1.0); lamp.position.set(0, 1.55, -0.1); lamp.target.position.set(0, 0, -2.6); walker.add(lamp, lamp.target);
   if (LIT) {      // 등불: 가운데는 밝고 멀리 뻗는 빛, 둘레는 넓고 옅은 빛. PC에서는 나무와 바위에 그림자도 생긴다
-    lamp.distance = 17; lamp.decay = 1.3; lamp.angle = 0.75; lamp.penumbra = 1; lamp.target.position.set(0, 0, -5);
-    lampW = new THREE.SpotLight('#ffcf98', 0, 11, 1.55, 1, 1.05); lampW.position.copy(lamp.position); lampW.target.position.set(0, 0, -4); walker.add(lampW, lampW.target);      // 두 빛의 각도가 비슷하면 바닥에 둥근 테두리가 두 줄 생긴다
+    lamp.position.set(0, 1.08, -0.65); lamp.distance = 17; lamp.decay = 0.6; lamp.angle = 0.65; lamp.penumbra = 1; lamp.target.position.set(0, 0, -3.24);
+    lampW = new THREE.SpotLight('#ffcf98', 0, 10, 1.494, 1, 0.5); lampW.position.copy(lamp.position); lampW.target.position.set(0, 0, -1.29); walker.add(lampW, lampW.target);      // 두 빛의 각도가 비슷하면 바닥에 둥근 테두리가 두 줄 생긴다
     if (AO) { lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.camera.near = 0.45; lamp.shadow.bias = -0.002; lamp.shadow.normalBias = 0.02; lamp.shadow.radius = 3; }
   }
   resize(); setTarget('morning', true); applyLook(1);
