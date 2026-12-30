@@ -800,8 +800,8 @@ function rockS(N, q) {      // 바위 표면: 돌의 깨진 결·알갱이·얼�
   const fw = tmax(tlen(T.dFdx(q)), tlen(T.dFdy(q))).toVar(), vc = T.attribute('color', 'vec4'), TL = [[[0.36, 0.48, -0.8], [-0.8, 0.6, 0], [0.48, 0.64, 0.6]], [[0.6, -0.64, 0.48], [0, 0.6, 0.8], [-0.8, -0.48, 0.36]]].map(m => m.map(r => vec3(...r))), O = [3.1, 8.5, 23, 64].map((f, i) => { const R = TL[i % 2], s = nd3(vec3(dot(R[0], q), dot(R[1], q), dot(R[2], q)).mul(f).add(f * 1.7)).toVar(), m = ss(0.9, 0.25, fw.mul(f)).toVar(); return { g: R[0].mul(s.x).add(R[1].mul(s.y)).add(R[2].mul(s.z)).mul(f).mul(m).toVar(), w: mix(0.5, s.w, m).toVar() }; });
   const n0 = normalize(N).toVar(), [a, b, c, d] = O, lo = nd3(q.mul(1.25).add(5)).w.toVar();
   const s = tmax(ss(0.26, 0.4, vc.r.add(b.w.sub(0.5).mul(0.24)).add(c.w.sub(0.5).mul(0.12))), tmax(ss(0.72, 0.9, n0.y.add(a.w.sub(0.5).mul(0.5)).add(c.w.sub(0.5).mul(0.35))).mul(0.85), ss(0.3, 0.1, q.y.add(b.w.sub(0.5).mul(0.2)).add(a.w.sub(0.5).mul(0.24)).add(c.w.sub(0.5).mul(0.08))))).toVar();
-  const rid = b.w.mul(2).sub(1).toVar(), gs = a.g.mul(0.045).sub(b.g.mul(T.sign(rid)).mul(0.03)).add(c.g.mul(0.016)).add(d.g.mul(0.0052)), w0_ = tpow(tabs(n0), vec3(4)).toVar(), w_ = w0_.div(w0_.x.add(w0_.y).add(w0_.z)).toVar(), gn_ = triTile(texC, q, w_, 1.6).g.mul(0.9).add(triTile(texB, q, w_, 0.52).g.mul(0.8)).add(a.g.mul(0.012));
-  const g = mix(gs, gn_, s).toVar(), n = normalize(n0.sub(g.sub(n0.mul(dot(g, n0))))).toVar();
+  const rid = b.w.mul(2).sub(1).toVar(), gs = a.g.mul(0.045).sub(b.g.mul(T.sign(rid)).mul(0.03)).add(c.g.mul(0.016)).add(d.g.mul(0.0052)), w_ = triW(geoN()), gn_ = triTile(texC, q, w_, 1.6).g.mul(0.9).add(triTile(texB, q, w_, 0.52).g.mul(0.8)).add(a.g.mul(0.012));
+  const g = turnY()(mix(gs, gn_, s).toVar()).toVar(), n = normalize(n0.sub(g.sub(n0.mul(dot(g, n0))))).toVar();
   const L = h => { const k = new THREE.Color(h); return vec3(k.r, k.g, k.b); };
   const s0 = mix(L('#5d5a63'), L('#918c8e'), saturate(a.w.mul(0.5).add(b.w.mul(0.3)).add(vc.b.mul(0.5)).sub(0.15)));
   const s1 = mix(s0, L('#8a7a6c'), ss(0.55, 0.75, lo).mul(0.45)).mul(mix(0.72, 1.28, c.w)).mul(mix(0.8, 1.2, d.w)).mul(mix(0.6, 1, ss(0.0, 0.16, tabs(rid))));      // 큰 얼룩, 알갱이, 가는 금
@@ -1782,15 +1782,19 @@ function needleMat(col) {
   return m;
 }
 const triTile = (tx, q, w, m) => { const s = (u, v) => T.texture(tx, vec2(u, v).div(m)), x = s(q.z, q.y).toVar(), y = s(q.x, q.z).toVar(), z = s(q.x, q.y).toVar(); return { g: vec3(0, x.y, x.x).mul(w.x).add(vec3(y.x, 0, y.y).mul(w.y)).add(vec3(z.x, z.y, 0).mul(w.z)), h: x.z.mul(w.x).add(y.z.mul(w.y)).add(z.z.mul(w.z)).mul(0.05) }; };
+// 나무와 바위는 자리마다 다른 각도로 돌려 세운다. 무늬는 모델이 돌기 전의 면 방향으로 고르고, 거기서 나온 기울기를 도는 만큼 함께 돌린다
+// (돌린 뒤의 면 방향으로 고르면 옆면에 엉뚱한 쪽 무늬가 늘어나, 쌓인 눈에 가로로 긁힌 줄이 생긴다)
+const geoN = () => normalize(varying(T.normalGeometry)).toVar(), triW = n => { const w = tpow(tabs(n), vec3(4)).toVar(); return w.div(w.x.add(w.y).add(w.z)).toVar(); };
+const turnY = () => { const g = T.normalGeometry, l = T.normalLocal, r = normalize(varying(vec2(g.x.mul(l.x).add(g.z.mul(l.z)), g.z.mul(l.x).sub(g.x.mul(l.z)))).add(vec2(1e-6, 0))).toVar(); return d => vec3(d.x.mul(r.x).add(d.z.mul(r.y)), d.y, d.z.mul(r.x).sub(d.x.mul(r.y))); };
 function treeSnowMat(k = 1) {
-  const m = new THREE.MeshLambertNodeMaterial({ color: '#ffffff' }); m.fog = false; treeCut(m, null); const q = T.positionGeometry, N = normalize(varying(T.normalLocal)).toVar(), vc = attribute('color', 'vec4'), w0 = tpow(tabs(N), vec3(4)).toVar(), w = w0.div(w0.x.add(w0.y).add(w0.z)).toVar();
-  const a = triTile(texC, q.add(attribute('aId', 'float').mul(61.7)), w, 1.6), b = triTile(texB, q, w, 0.52), g = a.g.mul(1.05 * k).add(b.g.mul(0.8)).toVar(), n = normalize(N.sub(g.sub(N.mul(dot(g, N))))).toVar(); m.normalNode = T.transformNormalToView(n);
+  const m = new THREE.MeshLambertNodeMaterial({ color: '#ffffff' }); m.fog = false; treeCut(m, null); const q = T.positionGeometry, N = normalize(varying(T.normalLocal)).toVar(), vc = attribute('color', 'vec4'), w = triW(geoN()), turn = turnY();
+  const a = triTile(texC, q.add(attribute('aId', 'float').mul(61.7)), w, 1.6), b = triTile(texB, q, w, 0.52), g = turn(a.g.mul(1.05 * k).add(b.g.mul(0.8)).toVar()).toVar(), n = normalize(N.sub(g.sub(N.mul(dot(g, N))))).toVar(); m.normalNode = T.transformNormalToView(n);
   m.colorNode = vec4(mix(vec3(0.88, 0.91, 0.99), vec3(0.97, 0.965, 0.975), ss(-0.012, 0.014, a.h)).mul(treeAO(vc.r, 0.92)), 1); m.positionNode = treeWind(false);
   m.outputNode = litOut({ inst: true, amp: 0.45 }, true, { f: c => { const nl = dot(n, uSunD).toVar(), v = normalize(T.cameraPosition.sub(WP)), fs = saturate(dot(v, uSunD).mul(-0.5).add(0.5)).toVar(), e = snowLit(c, n, q); if (!GPU || !LIT) return e.add(uSunC.mul(vec3(1, 0.87, 0.77)).mul(vc.g.mul(vc.g)).mul(ss(0.35, -0.6, nl)).mul(0.30).mul(vc.r)); return e.add(uSsC.mul(snowThru(N).mul(ss(0.34, -0.22, nl)).mul(fs.mul(fs).mul(1.15).add(0.32)).add(vec3(1, 0.70, 0.50).mul(vc.g.mul(vc.g)).mul(ss(0.5, -0.5, nl)).mul(fs.mul(fs).mul(fs).mul(0.46).add(0.05)))).mul(vc.r.mul(0.5).add(0.5)).mul(uSs)); } }); return m;      // 얇은 눈은 빛이 속까지 비친다
 }
 function barkMat() {
   const m = new THREE.MeshLambertNodeMaterial({ color: '#ffffff' }); m.fog = false; treeCut(m, null); const q = T.positionGeometry, vc = attribute('color', 'vec4'), N = normalize(varying(T.normalLocal)).toVar(), S = [9, 2.2, 9], S2 = [26, 8, 26];
-  const a = nd3(q.mul(vec3(...S)).add(3)).toVar(), b = nd3(q.mul(vec3(...S2)).add(vec3(a.w.mul(1.4), 0, a.w))).toVar(), rid = tabs(a.w.mul(2).sub(1)).toVar(), crack = ss(0.0, 0.32, rid).toVar(), g = a.xyz.mul(vec3(...S)).mul(T.sign(a.w.sub(0.5))).mul(ss(0.5, 0.1, rid)).mul(0.030).add(b.xyz.mul(vec3(...S2)).mul(0.0075)).toVar();
+  const a = nd3(q.mul(vec3(...S)).add(3)).toVar(), b = nd3(q.mul(vec3(...S2)).add(vec3(a.w.mul(1.4), 0, a.w))).toVar(), rid = tabs(a.w.mul(2).sub(1)).toVar(), crack = ss(0.0, 0.32, rid).toVar(), g = turnY()(a.xyz.mul(vec3(...S)).mul(T.sign(a.w.sub(0.5))).mul(ss(0.5, 0.1, rid)).mul(0.030).add(b.xyz.mul(vec3(...S2)).mul(0.0075)).toVar()).toVar();
   const wd = dot(normalize(vec3(N.x, 0, N.z)), vec3(-WX, 0, -WZ)), sn = ss(0.52, 0.72, wd.mul(0.42).add(nd3(q.mul(vec3(5.5, 2.6, 5.5)).add(9)).w.mul(0.5)).add(b.w.mul(0.16)).add(ss(1.0, 0.25, q.y).mul(0.85))).toVar();      // 바람 맞은 쪽 줄기에 들러붙은 눈
   const n = normalize(N.sub(g.sub(N.mul(dot(g, N))).mul(sn.mul(0.6).oneMinus()))).toVar(); m.normalNode = T.transformNormalToView(n);
   const c = mix(vec3(0.020, 0.013, 0.011), mix(vec3(0.085, 0.058, 0.045), vec3(0.17, 0.135, 0.115), b.w), crack); m.colorNode = vec4(mix(c, vec3(0.90, 0.92, 0.97), sn).mul(treeAO(vc.r, 0.8)), 1); m.positionNode = treeWind(false); m.outputNode = litOut(null, true, null); return m;
